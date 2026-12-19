@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cherry Water user guide | Rommel Laman</title>
+<meta name="description" content="A step-by-step user guide for Cherry Water, a point-of-sale and bookkeeping app for a small water refilling station: record a sale, handle unpaid orders, track expenses and back up your data.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="guide.css">
+<script>
+  (function () {
+    var s = null; try { s = localStorage.getItem('theme'); } catch (e) {}
+    document.documentElement.dataset.theme = s || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  })();
+</script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="g-top">
+  <a class="g-back" href="../#work">&larr; Back to the portfolio</a>
+  <span class="g-who">Rommel Laman, Technical Writer</span>
+</header>
+
+<main class="g" id="main">
+  <p class="g-kind">User guide</p>
+  <h1>Cherry Water</h1>
+  <p class="g-meta">Version 1.0 &middot; 20 December 2026 &middot; Written by Rommel Laman</p>
+
+  <p class="g-lede">Cherry Water is an app for a small water refilling station. You use it at the counter to record sales, keep track of who has not paid yet, write down expenses and see how the day went. This guide shows the daily tasks, step by step.</p>
+
+  <section class="g-box" aria-labelledby="before">
+    <h2 id="before">Before you start</h2>
+    <ul>
+      <li>You need a web browser on a tablet, a computer or a phone. You do not need an account.</li>
+      <li>Open the app at <a href="https://cherry-water-management-system.vercel.app/" target="_blank" rel="noopener">cherry-water-management-system.vercel.app</a>.</li>
+      <li><strong>Your records are saved on the device you use, not online.</strong> If you open the app on another device, you will not see them there. Back up your data often (see <a href="#backup">Back up your data</a>).</li>
+      <li>The figures in this guide use sample orders and expenses, not real customers.</li>
+    </ul>
+  </section>
+
+  <section class="g-sec" aria-labelledby="menu">
+    <div class="g-text">
+      <h2 id="menu">Find your way around</h2>
+      <p>The bar at the top has five pages and a <strong>Backup</strong> button.</p>
+      <table class="g-table">
+        <thead><tr><th scope="col">Page</th><th scope="col">Use it to</th></tr></thead>
+        <tbody>
+          <tr><td>Dashboard</td><td>See sales, orders and expenses for <strong>Today</strong>, <strong>7 days</strong> or <strong>All time</strong>, or pick a date.</td></tr>
+          <tr><td>New Order</td><td>Record a sale.</td></tr>
+          <tr><td>Sales History</td><td>Review past sales, collect unpaid ones and cancel a sale.</td></tr>
+          <tr><td>Inventory</td><td>Keep a list of items and set how many pieces you have.</td></tr>
+          <tr><td>Expenses</td><td>Write down money you spent.</td></tr>
+        </tbody>
+      </table>
+      <p>The Dashboard shows <strong>Today&rsquo;s Sales</strong>, <strong>Orders</strong>, <strong>Expenses</strong> and <strong>Sales Minus Expenses</strong>, which is what is left after expenses.</p>
+    </div>
+  </section>
+
+  <section class="g-sec g-sec--shot" aria-labelledby="sale">
+    <div class="g-text">
+      <h2 id="sale">Record a sale</h2>
+      <ol class="g-steps">
+        <li><span>Open <strong>New Order</strong>.</span></li>
+        <li><span>Tap a product <b class="co">1</b> once for each unit the customer buys. A counter with <strong>&minus;</strong> and <strong>+</strong> appears on the product.</span></li>
+        <li><span>Check the <strong>Current order</strong> list <b class="co">2</b>. Use <strong>&minus;</strong> and <strong>+</strong> to change a quantity. The total is shown below the list.</span></li>
+        <li><span>If you want to save the customer&rsquo;s name, type it in <strong>Customer name (optional)</strong>. Otherwise it is saved as <strong>Walk-in customer</strong>.</span></li>
+        <li><span>Enter the money you received in <strong>Cash received</strong> <b class="co">3</b>, or tap a quick button: <strong>Exact</strong>, <strong>&#8369;50</strong>, <strong>&#8369;100</strong>, <strong>&#8369;200</strong>, <strong>&#8369;500</strong> or <strong>&#8369;1,000</strong>. <strong>Change</strong> shows how much to give back.</span></li>
+        <li><span>Tap <strong>Complete order</strong> <b class="co">4</b>. A message confirms the order and the amount.</span></li>
+      </ol>
+      <p class="g-note"><strong>Note:</strong> The button is faded until you add a product. For a price that is not on the list, use <strong>Custom Sale</strong>: enter the total amount and the number of refills, then tap <strong>Add custom sale</strong>.</p>
+    </div>
+    <figure class="g-fig">
+      <img src="../assets/guide/cw-1.png" width="807" height="504" alt="The New Order page with two products in the order, 200 pesos entered as cash received and 115 pesos shown as change. Callouts 1 to 5 mark a product, the order list, the cash box, the Complete order button and the To be paid button.">
+      <figcaption>Figure 1. The New Order page.</figcaption>
+      <ol class="g-legend"><li><b class="co">1</b> Product</li><li><b class="co">2</b> Current order</li><li><b class="co">3</b> Cash received</li><li><b class="co">4</b> Complete order</li><li><b class="co">5</b> To be paid</li></ol>
+    </figure>
+  </section>
+
+  <section class="g-sec g-sec--wide" aria-labelledby="unpaid">
+    <div class="g-text">
+      <h2 id="unpaid">If the customer has not paid yet</h2>
+      <ol class="g-steps">
+        <li><span>Build the order as in the steps above.</span></li>
+        <li><span>Instead of <strong>Complete order</strong>, tap <strong>To be paid</strong> <b class="co">5</b> in Figure 1. The app says <q>Saved as unpaid</q> and shows the amount.</span></li>
+        <li><span>When the customer pays, open <strong>Sales History</strong> and find the row marked <strong>Unpaid</strong> <b class="co">2</b> in Figure 2.</span></li>
+        <li><span>Tap <strong>Mark as paid</strong> <b class="co">3</b>. A box asks <q>Mark as paid?</q> and shows the customer and the amount. Tap <strong>Mark as paid</strong> again to confirm.</span></li>
+      </ol>
+      <p class="g-note"><strong>Note:</strong> An unpaid order is not counted in <strong>Paid sales</strong> until you mark it as paid.</p>
+    </div>
+  </section>
+
+  <section class="g-sec g-sec--shot" aria-labelledby="history">
+    <div class="g-text">
+      <h2 id="history">Review or cancel a sale</h2>
+      <ol class="g-steps">
+        <li><span>Open <strong>Sales History</strong>. The three boxes at the top show <strong>Paid sales</strong>, <strong>Paid transactions</strong> and <strong>Average sale</strong>.</span></li>
+        <li><span>To find a sale, type in the search box <b class="co">1</b> or change the date filter next to it. It starts on <strong>All dates</strong>.</span></li>
+        <li><span>To cancel a sale, tap <strong>Void</strong> <b class="co">4</b> on its row. The app warns you: <q>It will stop counting in your totals, and any containers it took from stock will be put back.</q></span></li>
+        <li><span>Tap <strong>Void sale</strong> to confirm. The row stays in the list with a line through the amount and the status <strong>Voided</strong>. It no longer counts in your totals.</span></li>
+      </ol>
+    </div>
+    <figure class="g-fig">
+      <img src="../assets/guide/cw-2.png" width="807" height="504" alt="The Sales History page with three summary boxes and a table of sales. Callouts 1 to 4 mark the search box, an Unpaid status, a Mark as paid button and a Void button.">
+      <figcaption>Figure 2. The Sales History page.</figcaption>
+      <ol class="g-legend"><li><b class="co">1</b> Search and date filter</li><li><b class="co">2</b> Status</li><li><b class="co">3</b> Mark as paid</li><li><b class="co">4</b> Void</li></ol>
+    </figure>
+  </section>
+
+  <section class="g-sec" aria-labelledby="expense">
+    <div class="g-text">
+      <h2 id="expense">Record an expense</h2>
+      <ol class="g-steps">
+        <li><span>Open <strong>Expenses</strong> and tap <strong>Add expense</strong>.</span></li>
+        <li><span>Choose a <strong>Category</strong> <b class="co">1</b>. The list includes Electricity Bill, Joy Dishwashing Liquid, Motorcycle Gas, Rent and Water Bill. The <strong>Add category</strong> button on the Expenses page is for other kinds of purchases.</span></li>
+        <li><span>Check the <strong>Date</strong> <b class="co">2</b>. It starts on today.</span></li>
+        <li><span>Type the <strong>Amount</strong> <b class="co">3</b> in pesos.</span></li>
+        <li><span>If you like, add a <strong>Note</strong> <b class="co">4</b>.</span></li>
+        <li><span>Tap <strong>Save expense</strong> <b class="co">5</b>.</span></li>
+      </ol>
+      <p>Category, Date and Amount are required. The Note is optional. The Expenses page also compares your water and electricity bills for the last six months.</p>
+    </div>
+    <figure class="g-fig">
+      <img src="../assets/guide/cw-3.png" width="310" height="325" alt="The Add expense form with a category, a date, an amount of 150 and a note. Callouts 1 to 5 mark the category, date, amount, note and Save expense button.">
+      <figcaption>Figure 3. The Add expense form.</figcaption>
+      <ol class="g-legend"><li><b class="co">1</b> Category</li><li><b class="co">2</b> Date</li><li><b class="co">3</b> Amount</li><li><b class="co">4</b> Note</li><li><b class="co">5</b> Save expense</li></ol>
+    </figure>
+  </section>
+
+  <section class="g-sec g-sec--wide" aria-labelledby="stock">
+    <div class="g-text">
+      <h2 id="stock">Keep track of stock</h2>
+      <ol class="g-steps">
+        <li><span>Open <strong>Inventory</strong>. Each item shows <strong>Stock not set</strong> until you enter a count.</span></li>
+        <li><span>To add something new, tap <strong>Add item</strong>. To group items, tap <strong>Add category</strong>.</span></li>
+        <li><span>On an item, tap <strong>Set stock</strong>, type the number of pieces in <strong>Quantity (pieces)</strong> and tap <strong>Save stock</strong>.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="g-sec" aria-labelledby="backup">
+    <div class="g-text">
+      <h2 id="backup">Back up your data</h2>
+      <p>Your records live only on this device. If the device is lost, reset or replaced, they are gone unless you made a backup.</p>
+      <ol class="g-steps">
+        <li><span>Tap <strong>Backup</strong> at the top right. The box <strong>Backup &amp; data</strong> opens. <strong>Last backup</strong> tells you when you last saved one.</span></li>
+        <li><span>Tap <strong>Download backup file</strong> <b class="co">2</b>. Keep the file somewhere safe, such as a USB drive or your email.</span></li>
+        <li><span>To move your records to another device, open the app there, tap <strong>Backup</strong> and then <strong>Import backup</strong> <b class="co">3</b>, and choose your file.</span></li>
+        <li><span>To change the colors, choose <strong>Light</strong>, <strong>Dark</strong> or <strong>Auto</strong> <b class="co">1</b>.</span></li>
+      </ol>
+      <p class="g-note"><strong>Be careful:</strong> <strong>Load sample data</strong> <b class="co">4</b> and <strong>Erase all data</strong> <b class="co">5</b> change the records on this device. Download a backup before you use them.</p>
+    </div>
+    <figure class="g-fig">
+      <img src="../assets/guide/cw-4.png" width="310" height="395" alt="The Backup and data box with Appearance choices, a note that sales are saved on this device only, and four buttons. Callouts 1 to 5 mark Appearance, Download backup file, Import backup, Load sample data and Erase all data.">
+      <figcaption>Figure 4. Backup &amp; data.</figcaption>
+      <ol class="g-legend"><li><b class="co">1</b> Appearance</li><li><b class="co">2</b> Download backup file</li><li><b class="co">3</b> Import backup</li><li><b class="co">4</b> Load sample data</li><li><b class="co">5</b> Erase all data</li></ol>
+    </figure>
+  </section>
+
+  <section class="g-sec g-sec--wide" aria-labelledby="fix">
+    <div class="g-text">
+      <h2 id="fix">If something does not work</h2>
+      <table class="g-table">
+        <thead><tr><th scope="col">Problem</th><th scope="col">What to do</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Complete order</strong> is faded.</td><td>The order is empty. Tap a product to add it.</td></tr>
+          <tr><td>A sale is in Sales History but not in the totals.</td><td>Its status is probably <strong>Unpaid</strong>. Tap <strong>Mark as paid</strong> when the customer pays.</td></tr>
+          <tr><td>I cannot see my records on another device.</td><td>Records stay on the device where you entered them. Download a backup there, then use <strong>Import backup</strong> on the other device.</td></tr>
+          <tr><td>The wrong amount was recorded.</td><td>Void the sale in Sales History, then record it again.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="g-sec g-sec--wide" aria-labelledby="rev">
+    <div class="g-text">
+      <h2 id="rev">About this guide</h2>
+      <p>I checked these steps in the live app on 20 December 2026, on a computer-size screen. The figures use sample data.</p>
+      <table class="g-table">
+        <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Change</th></tr></thead>
+        <tbody><tr><td>1.0</td><td>20 December 2026</td><td>First issue.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

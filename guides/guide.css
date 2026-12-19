@@ -1,0 +1,45 @@
+/* User guide pages. Tokens, fonts and the page base come from ../styles.css */
+.g-top{max-width:980px;margin:0 auto;padding:18px var(--pad);display:flex;justify-content:space-between;align-items:center;gap:16px;font:500 .95rem var(--display)}
+.g-back{color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.g-who{color:var(--muted)}
+.g{max-width:980px;margin:0 auto;padding:clamp(16px,4vh,40px) var(--pad) 96px}
+.g-kind{font:600 .95rem var(--display);color:var(--blue)}
+.g h1{font:700 clamp(2.4rem,6vw,3.6rem)/1.02 var(--display);letter-spacing:-.03em;margin-top:6px}
+.g-meta{margin-top:14px;color:var(--muted);font:500 .95rem var(--display)}
+.g-lede{margin-top:22px;max-width:60ch;font-size:1.15rem}
+.g h2{font:700 1.6rem/1.15 var(--display);letter-spacing:-.015em}
+.g-box{margin-top:30px;max-width:60ch;padding:20px 22px;border:1.5px solid var(--ink);border-radius:16px;background:var(--paper)}
+.g-box h2{font-size:1.2rem;margin-bottom:10px}
+.g-box ul{display:flex;flex-direction:column;gap:8px;padding-left:1.1em;list-style:disc}
+.g-box a,.g-text a{color:var(--blue);text-underline-offset:3px;text-decoration-thickness:1.5px}
+.g-sec{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(24px,5vw,64px);margin-top:clamp(40px,7vh,68px);padding-top:26px;border-top:1.5px solid var(--ink);align-items:start}
+.g-sec--wide,.g-sec--shot{grid-template-columns:minmax(0,1fr)}
+.g-sec--shot .g-fig{position:static;max-width:800px}
+.g-sec--shot .g-legend{flex-direction:row;flex-wrap:wrap;gap:6px 22px}
+.g-fig img{grid-column:1;grid-row:1 / span 2;border-radius:14px}
+.g-text>p{margin-top:16px;max-width:60ch}
+.g-steps{counter-reset:s;display:flex;flex-direction:column;gap:14px;margin-top:18px;max-width:60ch}
+.g-steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+.g-steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;margin-top:1px;border-radius:50%;background:var(--ink);color:var(--ground);font:700 .9rem var(--display)}
+.co{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sun);border:1.5px solid #1d2226;color:#1d2226;font:700 .8rem var(--display);vertical-align:baseline;transform:translateY(-1px)}
+.g-note{margin-top:20px;max-width:60ch;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--sun) 16%,var(--paper));border:1px solid color-mix(in srgb,var(--sun) 40%,var(--line))}
+.g-fig{margin:0;position:sticky;top:96px}
+.g-fig img{display:block;width:100%;height:auto;border-radius:20px;border:1.5px solid var(--ink)}
+.g-fig figcaption{margin-top:10px;font:600 .95rem var(--display)}
+.g-legend{margin-top:8px;display:flex;flex-direction:column;gap:6px;color:var(--muted);font:500 .92rem var(--display)}
+.g-legend li{display:flex;align-items:center;gap:8px}
+.g-table{width:100%;max-width:760px;margin-top:18px;border-collapse:collapse;font-size:1rem}
+.g-table th,.g-table td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+.g-table thead th{font:700 .95rem var(--display);border-bottom:1.5px solid var(--ink)}
+:root[data-theme=dark] .g-fig img{filter:brightness(.9)}
+@media (max-width:820px){
+  .g-sec--shot .g-fig{max-width:none}
+  .g-sec{grid-template-columns:minmax(0,1fr)}
+  .g-fig{position:static;max-width:300px}
+  .g-who{display:none}
+}
+@media print{
+  .g-top,.skip{display:none}
+  .g-fig{position:static}
+  .g-sec{break-inside:avoid}
+}

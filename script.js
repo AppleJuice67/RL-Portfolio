@@ -1,0 +1,495 @@
+/* Renders the page from window.SITE (see content.js) and runs the sunbeam. */
+(function () {
+  'use strict';
+  var S = window.SITE;
+  var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  /* A user guide shows on a public site only after its approved flag is true. Always visible on localhost. */
+  function guideOk(k) { var g = S.guides && S.guides[k]; return !!(g && (g.approved || LOCAL)); }
+  if (!S) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  /* Text from data */
+  $('status').textContent = S.status;
+  $('intro').textContent = S.intro;
+
+  /* Navigation: only sections marked ready appear */
+  var nav = $('nav');
+  S.nav.filter(function (n) { return n.ready; }).forEach(function (n) {
+    var li = el('li');
+    var a = el('a', '', n.label);
+    a.href = n.href;
+    li.appendChild(a);
+    nav.appendChild(li);
+  });
+
+  /* Theme */
+  var root = document.documentElement, btn = $('theme');
+  function paintTheme() {
+    var dark = root.dataset.theme === 'dark';
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  btn.addEventListener('click', function () {
+    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    paintTheme();
+  });
+  paintTheme();
+
+  /* Journey ledger */
+  var STATUS = { done: 'Done', current: 'Now', upcoming: 'Upcoming', future: 'Future goal' };
+  var ledger = $('ledger');
+  S.journey.forEach(function (j) {
+    var li = el('li', 'row row--' + j.status);
+    li.appendChild(el('p', 'row__when', j.when));
+    var mid = el('div');
+    mid.appendChild(el('h3', 'row__title', j.title));
+    if (j.org) mid.appendChild(el('p', 'row__org', j.org));
+    mid.appendChild(el('p', 'row__body', j.body));
+    li.appendChild(mid);
+    li.appendChild(el('p', 'row__status', STATUS[j.status] || j.status));
+    ledger.appendChild(li);
+  });
+
+
+  /* Small preview for each proof item, built from the same data as the sections. */
+  function proofThumb(p) {
+    var box = el("span", "proof__thumb"); box.setAttribute("aria-hidden", "true");
+    var D = S.skills && S.skills.demo, smp = S.samples && S.samples.items && S.samples.items[0];
+    if (p.preview === "sample" && smp && (S.samples.approved || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))) {
+      box.classList.add("proof__thumb--doc");
+      box.appendChild(el("span", "pt__title", smp.title));
+      box.appendChild(el("span", "pt__h", "5. Procedure"));
+      for (var i = 0; i < 4; i++) { var r = el("span", "pt__row"); r.appendChild(el("b", "", String(i + 1))); r.appendChild(el("i")); box.appendChild(r); }
+    } else if (p.preview === "demo" && D) {
+      box.classList.add("proof__thumb--demo");
+      var l = el("span", "pt__col pt__col--before", D.before), rr = el("span", "pt__col");
+      for (var k = 0; k < 4; k++) { var q = el("span", "pt__row"); q.appendChild(el("b", "", String(k + 1))); q.appendChild(el("i")); rr.appendChild(q); }
+      box.appendChild(l); box.appendChild(rr);
+    } else if (p.preview) {
+      var im = el("img"); im.src = p.preview; im.alt = ""; im.loading = "lazy"; im.width = 1280; im.height = 800; box.appendChild(im);
+    } else return null;
+    return box;
+  }
+
+  /* Proof strip */
+  var pl = $("proof");
+  (S.proof || []).forEach(function (p) {
+    var li = el("li"), a = el("a", "proof__link"); a.href = p.href;
+    var th = proofThumb(p); if (th) a.appendChild(th);
+    a.appendChild(el("span", "proof__title", p.title));
+    a.appendChild(el("span", "proof__line", p.line));
+    li.appendChild(a); pl.appendChild(li);
+  });
+
+  /* Skills */
+  var K = S.skills;
+  $("sh").textContent = K.title;
+  function dot(level) { return el("span", "lv lv--" + level); }
+  var writes = $("writes"), G = K.writingGroups || {};
+  ["work", "projects", "foundation"].forEach(function (lv) {
+    var items = K.writing.filter(function (w) { return w.level === lv; });
+    if (!items.length) return;
+    var grp = el("section", "wgroup wgroup--" + lv), head = el("h4", "wgroup__title");
+    head.appendChild(dot(lv)); head.appendChild(document.createTextNode(" " + G[lv].title));
+    if (G[lv].sub) head.appendChild(el("span", "wgroup__sub", G[lv].sub));
+    grp.appendChild(head);
+    var ul = el("ul", "ruled");
+    items.forEach(function (w) {
+      var li = el("li", "ruled__row"); li.appendChild(el("span", "ruled__name", w.name));
+      if (w.links) {
+        var sub = el("span", "ruled__links");
+        w.links.forEach(function (l) {
+          if (l.gated && !guideOk(l.gated)) return;
+          var a = el("a", "wlink", l.text); a.href = l.href || (l.section ? "#" + l.section : "#work");
+          if (l.section) a.setAttribute("data-needs", l.section);
+          if (l.project) a.addEventListener("click", function (e) {
+            var k = S.work.findIndex(function (p) { return p.name === l.project; }); if (k < 0) return;
+            e.preventDefault(); showProject(k, true, true); $("work").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+          });
+          sub.appendChild(a);
+        });
+        li.appendChild(sub);
+      }
+      ul.appendChild(li);
+    });
+    grp.appendChild(ul); writes.appendChild(grp);
+  });
+  document.querySelectorAll("[data-needs=writing]").forEach(function (a) { a.classList.add("is-off"); a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; });
+  /* Tools: simple drawn icons, one tile each. These are original glyphs, not brand logos. */
+  var ICONS = {
+    doc: "<path d=\"M13 6h16l8 8v28H13z\"/><path d=\"M29 6v8h8M19 24h12M19 30h12M19 36h7\"/>",
+    table: "<rect x=\"8\" y=\"10\" width=\"32\" height=\"28\" rx=\"3\"/><path d=\"M8 20h32M8 29h32M20 10v28\"/>",
+    frame: "<rect x=\"8\" y=\"8\" width=\"32\" height=\"32\" rx=\"4\"/><circle cx=\"19\" cy=\"19\" r=\"4\"/><path d=\"M11 36l11-11 7 7 4-4 6 6\"/>",
+    folder: "<path d=\"M6 14h13l4 4h19v22H6z\"/><circle cx=\"20\" cy=\"30\" r=\"2.5\"/><circle cx=\"31\" cy=\"25\" r=\"2.5\"/><circle cx=\"31\" cy=\"34\" r=\"2.5\"/><path d=\"M22 29l7-3M22 31l7 3\"/>",
+    spark: "<path d=\"M24 6c1.5 10 5 14 18 18-13 4-16.500 8-18 18-1.500-10-5-14-18-18 13-4 16.500-8 18-18z\"/>",
+    chat: "<path d=\"M8 10h32v22H22l-9 8v-8H8z\"/><path d=\"M16 19h16M16 25h10\"/>",
+    burst: "<path d=\"M24 6v36M8.400 15l31.200 18M8.400 33l31.200-18\"/>",
+    stars: "<path d=\"M19 10c1 7 3.500 9 10 10-6.500 1-9 3-10 10-1-7-3.500-9-10-10 6.500-1 9-3 10-10z\"/><path d=\"M35 28c.6 4 2 5.200 6 6-4 .8-5.400 2-6 6-.6-4-2-5.200-6-6 4-.8 5.400-2 6-6z\"/>"
+  };
+  var tools = $("tools");
+  tools.appendChild(el("h3", "tools__title", K.toolsTitle || "Tools I use."));
+  var decks = el("div", "decks");
+  K.tools.forEach(function (g) {
+    var card = el("article", "deckcard"), tiles = [], rows = [];
+    function setActive(i) {
+      tiles.forEach(function (t, k) { t.classList.toggle("is-front", k === i); t.classList.toggle("is-active", k === i && i > -1 && card.dataset.picked === "1"); });
+      rows.forEach(function (r, k) { r.classList.toggle("is-on", k === i); });
+    }
+    var info = el("div", "deckcard__info");
+    info.appendChild(el("h4", "deckcard__title", g.group));
+    var names = el("ul", "deckcard__names");
+    g.items.forEach(function (it, i) {
+      var li = el("li"), b = el("button", "deckcard__name", it.name); b.type = "button";
+      function pick() { card.dataset.picked = "1"; setActive(i); }
+      b.addEventListener("mouseenter", pick); b.addEventListener("focus", pick);
+      b.addEventListener("click", function () { pick(); card.classList.add("is-open"); deck.setAttribute("aria-pressed", "true"); });
+      li.appendChild(b); names.appendChild(li); rows.push(b);
+    });
+    info.appendChild(names);
+    if (g.note) info.appendChild(el("p", "deckcard__note", g.note));
+    var hint = el("p", "deckcard__hint");
+    hint.appendChild(el("span", "hint--hover", "Hover a tool to find its icon"));
+    hint.appendChild(el("span", "hint--touch", "Tap a tool to find its icon"));
+    info.appendChild(hint);
+    card.appendChild(info);
+    var deck = el("button", "deck"); deck.type = "button";
+    deck.setAttribute("aria-pressed", "false"); deck.setAttribute("aria-label", g.group + ": fan out the icons");
+    g.items.forEach(function (it, i) {
+      var t = el("span", "deck__tile" + (i === 0 ? " is-front" : ""));
+      t.style.setProperty("--i", i); t.style.zIndex = g.items.length - i;
+      if (it.logo) { t.classList.add("has-logo"); var lg = el("img"); lg.src = it.logo; lg.alt = ""; lg.width = 38; lg.height = 38; t.appendChild(lg); }
+      else {
+        var ic = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        ic.setAttribute("viewBox", "0 0 48 48"); ic.setAttribute("aria-hidden", "true");
+        ic.innerHTML = ICONS[it.icon] || ICONS.doc; t.appendChild(ic);
+      }
+      tiles.push(t); deck.appendChild(t);
+    });
+    deck.addEventListener("click", function () {
+      var open = card.classList.toggle("is-open"); deck.setAttribute("aria-pressed", String(open));
+      if (!open) { card.dataset.picked = ""; setActive(0); }
+    });
+    card.addEventListener("mouseleave", function () { card.dataset.picked = ""; setActive(0); });
+    card.appendChild(deck); decks.appendChild(card);
+    rows[0] && rows[0].classList.add("is-on");
+  });
+  tools.appendChild(decks);
+  if (K.toolsMore) {
+    var more = el("div", "toolsmore");
+    K.toolsMore.forEach(function (m) {
+      var row = el("div", "toolsmore__row"); row.appendChild(el("h4", "toolsmore__label", m.label));
+      var ul = el("ul", "toolsmore__chips");
+      m.items.forEach(function (n) { ul.appendChild(el("li", "", n)); });
+      row.appendChild(ul); more.appendChild(row);
+    });
+    tools.appendChild(more);
+  }
+  /* Demo: the same advice, rough note versus clear steps */
+  var D = K.demo, demo = $("demo");
+  demo.appendChild(el("h3", "", D.title));
+  demo.appendChild(el("p", "demo__hint", D.hint));
+  var stage = el("div", "demo__stage");
+  var raw = el("p", "demo__raw", D.before);
+  var ol = el("ol", "demo__steps");
+  D.steps.forEach(function (t, i) { var li = el("li", "", t); li.style.transitionDelay = (i * 70) + "ms"; ol.appendChild(li); });
+  stage.appendChild(raw); stage.appendChild(ol); demo.appendChild(stage);
+  var tg = el("button", "btn btn--main demo__btn", "Turn it into steps");
+  tg.type = "button"; tg.setAttribute("aria-pressed", "false");
+  tg.addEventListener("click", function () {
+    var on = tg.getAttribute("aria-pressed") !== "true";
+    tg.setAttribute("aria-pressed", String(on));
+    tg.textContent = on ? "Show the rough note" : "Turn it into steps";
+    demo.classList.toggle("is-clear", on);
+  });
+  demo.appendChild(tg);
+  function fitDemo() { stage.style.minHeight = Math.max(raw.offsetHeight, ol.scrollHeight) + 4 + "px"; }
+  fitDemo(); addEventListener("resize", fitDemo);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDemo);
+
+  /* A small top-to-bottom decision flowchart drawn as SVG from data. */
+  function svgEl(name, attrs, text) {
+    var n = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function drawFlow(b) {
+    var rows = b.questions.length + 1, H = 8 + rows * 44 + (rows - 1) * 32 + 8;
+    var fig = el("figure", "flow");
+    fig.appendChild(el("h5", "flow__title", b.title));
+    var sc = el("div", "flow__scroll");
+    var svg = svgEl("svg", { viewBox: "0 0 640 " + H, role: "img", "aria-labelledby": "fl-t fl-d" });
+    svg.appendChild(svgEl("title", { id: "fl-t" }, b.title));
+    svg.appendChild(svgEl("desc", { id: "fl-d" }, b.desc));
+    var defs = svgEl("defs", {}), mk = svgEl("marker", { id: "fl-ah", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: "auto" });
+    mk.appendChild(svgEl("path", { d: "M0 1L9 5L0 9z", fill: "currentColor" })); defs.appendChild(mk); svg.appendChild(defs);
+    function box(x, y, w, t, cls) {
+      var g = svgEl("g", { "class": "fn " + (cls || "") });
+      g.appendChild(svgEl("rect", { x: x, y: y, width: w, height: 44, rx: 6 }));
+      g.appendChild(svgEl("text", { x: x + w / 2, y: y + 27, "text-anchor": "middle" }, t));
+      return g;
+    }
+    function arrow(d) { return svgEl("path", { d: d, "class": "fa", "marker-end": "url(#fl-ah)" }); }
+    function label(x, y, t, anchor) { return svgEl("text", { x: x, y: y, "class": "fl", "text-anchor": anchor || "start" }, t); }
+    b.questions.forEach(function (q, i) {
+      var y = 8 + i * 76;
+      svg.appendChild(arrow("M164 " + (y + 44) + "V" + (y + 76))); svg.appendChild(label(174, y + 64, "NO"));
+      svg.appendChild(arrow("M304 " + (y + 22) + "H392")); svg.appendChild(label(348, y + 14, "YES", "middle"));
+    });
+    b.questions.forEach(function (q, i) { svg.appendChild(box(24, 8 + i * 76, 280, q)); svg.appendChild(box(392, 8 + i * 76, 224, b.yes[i], "o")); });
+    svg.appendChild(box(24, 8 + b.questions.length * 76, 280, b.end, "f"));
+    sc.appendChild(svg); fig.appendChild(sc); return fig;
+  }
+
+  /* Writing sample. Hidden on public sites until approved; always visible on localhost. */
+  var W = S.samples;
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if (W && W.items && W.items.length && (W.approved || local)) {
+    var sec = $("writing"); sec.hidden = false; document.querySelectorAll("[data-needs=writing]").forEach(function (a) { a.classList.remove("is-off"); a.removeAttribute("aria-disabled"); a.tabIndex = 0; }); $("heroWriting").hidden = false;
+    if (!W.approved) {
+      var bar = $("draftbar"); bar.hidden = false;
+      bar.textContent = "Preview only. This sample is hidden on the public site until you are sure you are allowed to show it.";
+    }
+    $("wrh").textContent = W.title; $("wrLede").textContent = W.lede;
+    var it = W.items[0], pane = $("docPane");
+    $("docMeta").textContent = it.meta;
+    pane.appendChild(el("h3", "doc__title", it.title));
+    it.blocks.forEach(function (b) {
+      var n;
+      if (b.t === "h") n = el("h4", "", b.text);
+      else if (b.t === "p") n = el("p", "", b.text);
+      else if (b.t === "note") n = el("p", "doc__note", b.text);
+      else if (b.t === "ul" || b.t === "ol") { n = el(b.t); b.items.forEach(function (x) { n.appendChild(el("li", "", x)); }); }
+      else if (b.t === "flow") { n = drawFlow(b); }
+      else if (b.t === "table") {
+        var wrap = el("div", "doc__table"); n = el("table");
+        var tr = el("tr"); b.head.forEach(function (x) { var th = el("th", "", x); th.scope = "col"; tr.appendChild(th); });
+        var thd = el("thead"); thd.appendChild(tr); n.appendChild(thd);
+        var tb = el("tbody");
+        b.rows.forEach(function (r) { var row = el("tr"); r.forEach(function (x) { row.appendChild(el("td", "", x)); }); tb.appendChild(row); });
+        n.appendChild(tb); wrap.appendChild(n); n = wrap;
+      }
+      if (n) pane.appendChild(n);
+    });
+    var sp = $("showsPane");
+    sp.appendChild(el("h3", "doc__title", "What this sample shows"));
+    var dl = el("dl", "shows__list");
+    W.shows.forEach(function (x) { dl.appendChild(el("dt", "", x[0])); dl.appendChild(el("dd", "", x[1])); });
+    sp.appendChild(dl);
+    var t1 = $("tabDoc"), t2 = $("tabShows");
+    function pick(first) {
+      t1.setAttribute("aria-selected", String(first)); t2.setAttribute("aria-selected", String(!first));
+      t1.tabIndex = first ? 0 : -1; t2.tabIndex = first ? -1 : 0;
+      pane.hidden = !first; sp.hidden = first;
+    }
+    t1.addEventListener("click", function () { pick(true); });
+    t2.addEventListener("click", function () { pick(false); });
+    [t1, t2].forEach(function (t) {
+      t.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); var f = t === t2; pick(f); (f ? t1 : t2).focus(); }
+      });
+    });
+    var wl = el("li"), wa = el("a", "", "Writing"); wa.href = "#writing"; wl.appendChild(wa);
+    nav.insertBefore(wl, nav.children[1] || null);
+  }
+
+  /* About */
+  var A = S.about;
+  $("aboutStatement").textContent = A.statement;
+  var story = $("aboutStory");
+  A.paragraphs.forEach(function (t) { story.appendChild(el("p", "", t)); });
+  story.appendChild(el("p", "about__motto", A.motto));
+  if (A.photo) {
+    var img = el("img", "about__photo"); img.src = A.photo; img.alt = A.photoAlt || "";
+    img.width = 480; img.height = 600; img.loading = "lazy";
+    story.parentNode.insertBefore(img, story);
+  }
+
+  /* Work: a list of projects and one panel. Live previews load only on request. */
+  var list = $("workList"), panel = $("workPanel");
+  var tabs = [], firstShow = true;
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function showProject(i, focus, scroll) {
+    var p = S.work[i];
+    tabs.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+    panel.setAttribute("aria-labelledby", "tab-" + p.id);
+    panel.textContent = "";
+    panel.appendChild(el("p", "work__kind", p.kind));
+    panel.appendChild(el("h3", "work__name", p.name));
+    panel.appendChild(el("p", "work__sum", p.summary));
+    if (p.image) {
+      var fg = el("figure", "work__shot"), im = el("img"); im.src = p.image; im.alt = p.imageAlt || ""; im.width = (p.imageSize || [1280, 800])[0]; im.height = (p.imageSize || [1280, 800])[1]; im.loading = "lazy";
+      fg.appendChild(im); fg.appendChild(el("figcaption", "", p.imageCaption || "Screenshots of the live app."));
+      panel.appendChild(fg);
+    }
+    if (p.guide) {
+      var gd = el("div", "work__guide");
+      gd.appendChild(el("h4", "work__sub", p.guide.title));
+      var ol = el("ol", "work__steps");
+      p.guide.steps.forEach(function (t) { ol.appendChild(el("li", "", t)); });
+      gd.appendChild(ol); panel.appendChild(gd);
+    }
+    if (p.features && p.features.length) {
+      var dt = el("details", "work__more"), sm = el("summary", "", "Everything it does");
+      dt.appendChild(sm);
+      p.features.forEach(function (g) {
+        dt.appendChild(el("h4", "work__sub", g.title));
+        var fl = el("ul", "work__feat");
+        g.items.forEach(function (t) { fl.appendChild(el("li", "", t)); });
+        dt.appendChild(fl);
+      });
+      panel.appendChild(dt);
+    }
+    if (p.stack && p.stack.length) {
+      var ul = el("ul", "work__stack");
+      p.stack.forEach(function (t) { ul.appendChild(el("li", "", t)); });
+      panel.appendChild(ul);
+    }
+    var acts = el("p", "work__links");
+    if (p.live) { var a = el("a", "btn btn--main", "Open live site"); a.href = p.live; a.target = "_blank"; a.rel = "noopener"; acts.appendChild(a); }
+    if (guideOk(p.id)) { var ug = el("a", "btn", S.guides[p.id].title); ug.href = S.guides[p.id].href; acts.appendChild(ug); }
+    if (p.repo) { var r = el("a", "btn", "View source"); r.href = p.repo; r.target = "_blank"; r.rel = "noopener"; acts.appendChild(r); }
+    if (p.live) {
+      var pv = el("button", "btn", "Preview here"); pv.type = "button";
+      pv.addEventListener("click", function () {
+        var f = el("iframe", "work__frame"); f.src = p.live; f.title = p.name + " live preview"; f.loading = "lazy";
+        pv.replaceWith(f);
+      });
+      acts.appendChild(pv);
+    }
+    panel.appendChild(acts);
+    var bk = el("button", "work__back", "Back to projects"); bk.type = "button";
+    bk.addEventListener("click", function () { list.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); tabs[i].focus({ preventScroll: true }); });
+    panel.appendChild(bk);
+    if (!firstShow && !calm) { panel.classList.remove("is-in"); void panel.offsetWidth; panel.classList.add("is-in"); }
+    firstShow = false;
+    if (focus) tabs[i].focus();
+    if (scroll && window.innerWidth <= 860) panel.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
+  S.work.forEach(function (p, i) {
+    var b = el("button", "work__tab"); b.type = "button"; b.id = "tab-" + p.id; b.setAttribute("role", "tab");
+    var th = el("span", "work__thumb"); th.setAttribute("aria-hidden", "true");
+    if (p.image) { var ti = el("img"); ti.src = p.image; ti.alt = ""; ti.width = 56; ti.height = 56; ti.loading = "lazy"; th.appendChild(ti); }
+    else th.textContent = p.name.charAt(0);
+    var tx = el("span", "work__tabtext");
+    tx.appendChild(el("span", "work__tabname", p.name));
+    tx.appendChild(el("span", "work__tabkind", p.kind));
+    b.appendChild(th); b.appendChild(tx);
+    b.addEventListener("click", function () { showProject(i, false, true); });
+    b.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+      if (d) { e.preventDefault(); showProject((i + d + S.work.length) % S.work.length, true); }
+    });
+    tabs.push(b); list.appendChild(b);
+  });
+  showProject(0);
+
+  /* Footer contact card: a small chat, with one coloured reply card per channel. */
+  var c = S.contact;
+  $("footLede").textContent = c.pitch || "";
+  var hire = $("hire");
+  var top = el("div", "chat__top");
+  if (S.about && S.about.photo) { var av = el("img", "chat__photo"); av.src = S.about.photo; av.alt = ""; av.width = 56; av.height = 56; top.appendChild(av); }
+  var who = el("div", "chat__who");
+  who.appendChild(el("p", "chat__name", S.name));
+  var pill = el("p", "chat__avail"); pill.appendChild(el("i")); pill.appendChild(document.createTextNode(c.availability || "Available")); who.appendChild(pill);
+  var tm = el("p", "chat__time"); who.appendChild(tm);
+  top.appendChild(who); hire.appendChild(top);
+  function tick() {
+    try { tm.textContent = (c.location || "") + " \u00B7 my time " + new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: c.timezone || undefined }).format(new Date()); }
+    catch (x) { tm.textContent = c.location || ""; }
+  }
+  tick(); setInterval(tick, 30000);
+  var talk = el("div", "chat__talk");
+  talk.appendChild(el("p", "chat__bubble", c.greeting || ""));
+  hire.appendChild(talk);
+  if (c.seeking && c.seeking.length) {
+    var dl = el("dl", "chat__seek");
+    c.seeking.forEach(function (r) { var row = el("div"); row.appendChild(el("dt", "", r.label)); row.appendChild(el("dd", "", r.value)); dl.appendChild(row); });
+    hire.appendChild(dl);
+  }
+  var stack = el("ul", "chat__stack");
+  var urls = { email: c.email && "mailto:" + c.email, linkedin: c.linkedin, github: c.github };
+  var shown = { email: c.email, linkedin: c.linkedin && c.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), github: c.github && c.github.replace(/^https?:\/\//, "") };
+  (c.steps || []).forEach(function (st) {
+    var u = urls[st.via]; if (!u) return; /* no link yet, so the card is skipped */
+    var li = el("li"), a = el("a", "chat__card chat__card--" + st.via); a.href = u;
+    if (st.via !== "email") { a.target = "_blank"; a.rel = "noopener"; }
+    var t = el("span", "chat__text"); t.appendChild(el("span", "chat__what", st.text)); t.appendChild(el("span", "chat__where", shown[st.via]));
+    a.appendChild(t); a.appendChild(el("span", "chat__go")); a.lastChild.setAttribute("aria-hidden", "true");
+    li.appendChild(a); stack.appendChild(li);
+  });
+  hire.appendChild(stack);
+
+  /* Sunbeam */
+  var STATIONS = [300, 487, 675, 862, 1050];
+  var beam = $('beam'), patch = $('patch'), sun = $('sun');
+  var stations = document.querySelectorAll('.st');
+  var hours = $('hours');
+  var current = S.defaultMoment, shown = STATIONS[current], raf = 0;
+
+  var halo = $("halo"), halo2 = $("halo2");
+  function drawBeam(cx) {
+    /* The sun travels across the sky as the day goes on; its light falls through the skylight onto the chosen object. */
+    var f = Math.max(0, Math.min(1, (cx - STATIONS[0]) / (STATIONS[4] - STATIONS[0])));
+    var sx = cx - 120, sy = -34 - 26 * Math.sin(Math.PI * f);
+    var hw = 16, fw = 58, roof = 8, floor = 240, t = (roof - sy) / (floor - sy);
+    var xl = (sx - hw) + ((cx - fw) - (sx - hw)) * t, xr = (sx + hw) + ((cx + fw) - (sx + hw)) * t;
+    beam.setAttribute("points", xl + "," + roof + " " + xr + "," + roof + " " + (cx + fw) + "," + floor + " " + (cx - fw) + "," + floor);
+    patch.setAttribute("x", cx - fw); patch.setAttribute("width", fw * 2);
+    [sun, halo, halo2].forEach(function (c) { c.setAttribute("cx", sx); c.setAttribute("cy", sy); });
+  }
+  function words(i) { return 'I ' + S.moments[i].verb.toLowerCase() + '.'; }
+  function paintMoment(i) {
+    stations.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    $('noteTime').textContent = S.moments[i].time;
+    $('noteVerb').textContent = words(i);
+    $('noteLine').textContent = S.moments[i].line;
+  }
+  function goTo(i, instant) {
+    current = i;
+    paintMoment(i);
+    var from = shown, to = STATIONS[i];
+    cancelAnimationFrame(raf);
+    if (instant || reduced) { shown = to; drawBeam(to); return; }
+    var t0 = performance.now(), dur = 900;
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 4); /* ease-out quartic */
+      shown = from + (to - from) * e;
+      drawBeam(shown);
+      if (p < 1) raf = requestAnimationFrame(step);
+    })(t0);
+  }
+
+  S.moments.forEach(function (m, i) {
+    var label = el('label', 'hr');
+    label.style.left = (STATIONS[i] / 12) + '%';
+    var input = el('input');
+    input.type = 'radio'; input.name = 'moment'; input.value = i;
+    input.setAttribute('aria-label', m.time + ', ' + m.verb);
+    input.checked = i === current;
+    input.addEventListener('change', function () { goTo(i); });
+    label.appendChild(input);
+    label.appendChild(el('span', 'hr__t', m.time));
+    label.appendChild(el('span', 'hr__v', m.verb));
+    hours.appendChild(label);
+  });
+
+  /* One authored moment: the sun sweeps from morning to the resting moment once. */
+  paintMoment(current);
+  if (reduced) { drawBeam(STATIONS[current]); }
+  else {
+    drawBeam(STATIONS[0]); shown = STATIONS[0];
+    setTimeout(function () { goTo(current); }, 350);
+  }
+})();
