@@ -167,7 +167,7 @@
 
   /* Skills */
   var K = S.skills;
-  $("sh").textContent = K.title;
+  if ($("sh")) $("sh").textContent = K.title;
   function dot(level) { return el("span", "lv lv--" + level); }
   /* How I write: five habits, each with a before and after, all visible (just scroll) */
   var RU = S.rules;
@@ -476,7 +476,7 @@
   $("aboutStatement").textContent = A.statement;
   var story = $("aboutStory");
   A.paragraphs.forEach(function (t) { story.appendChild(el("p", "", t)); });
-  story.appendChild(el("p", "about__motto", A.motto));
+  if (A.motto) story.appendChild(el("p", "about__motto", A.motto));
   if (A.photo) {
     var img = el("img", "about__photo"); img.src = A.photo; img.alt = A.photoAlt || "";
     img.width = 480; img.height = 600; img.loading = "lazy";

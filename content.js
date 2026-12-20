@@ -54,9 +54,9 @@ window.SITE = {
   // Sections appear in the navigation only when ready is true.
   nav: [
     { label: "Home", href: "#top", ready: true },
-    { label: "Projects", href: "#work", ready: true },
     { label: "About", href: "#about", ready: true },
     { label: "Experience", href: "#journey", ready: true },
+    { label: "Projects", href: "#work", ready: true },
     { label: "Contact", href: "#contact", ready: true },
   ],
 
@@ -65,7 +65,7 @@ window.SITE = {
     { verb: "Explore", scene: "study", time: "08:12", line: "I start with questions about any subject: what it is, who uses it, and where people get stuck.", do: "Read what already exists and watch how people use it.", check: "Write down what I do not understand yet.", out: "A list of open questions." },
     { verb: "Learn", scene: "learn", time: "10:40", line: "I learn by doing and write it down. Each subject becomes the foundation for the next task.", do: "Read it, try it myself, take notes.", check: "Explain it back in my own words.", out: "Clear notes I can reuse." },
     { verb: "Build", scene: "build", time: "13:05", line: "I come from a building background, so I understand much of what engineers and developers are doing.", do: "Make a small version that works.", check: "Run it the way a new user would.", out: "Something working, and its rough edges." },
-    { verb: "Document", scene: "document", time: "15:30", line: "I turn what I know into steps other people can follow.", do: "Turn it into numbered steps in plain language.", check: "Follow the steps exactly as written.", out: "A procedure someone else can use." },
+    { verb: "Document", scene: "document", time: "15:30", line: "I turn what I know into steps other people can follow.", do: "Draft it, and add a diagram where one is clearer.", check: "Watch someone new follow it, then fix where they stop.", out: "A procedure someone else can use." },
     { verb: "Grow", scene: "grow", time: "18:10", line: "Each chapter adds a skill I can use in the next one.", do: "Review what worked and what did not.", check: "Note what I would do differently.", out: "A skill for the next task." },
   ],
   defaultMoment: 3,
@@ -98,8 +98,8 @@ window.SITE = {
       { name: "Process documentation and SOPs", level: "foundation", links: [{ text: "Read the sample procedure", section: "writing" }] },
     ],
     demo: {
-      title: "Make it followable",
-      hint: "An example I wrote for this site: the same troubleshooting advice, before and after.",
+      title: "Putting it all together",
+      hint: "An example I wrote for this site: the same troubleshooting advice, before and after, with the habits above applied.",
       before: "first check the cable is plugged in, or wifi is on. if still nothing restart the pc. then run ipconfig /all, if the ip starts with 169.254 it didnt get an address so do ipconfig /release then /renew. still no? send the network guy what u tried",
       steps: [
         "Check the connection. For a wired connection, make sure the cable is firmly plugged in. For Wi-Fi, confirm it is on and joined to the right network.",
@@ -135,11 +135,10 @@ window.SITE = {
   about: {
     statement: "I find out how things work, then write it down so others can use it.",
     paragraphs: [
-      "I\u2019m a Computer Engineering graduate from the Technological University of the Philippines, Manila (Class of 2025). Engineering taught me how systems work. I enjoy understanding a problem, solving it, and organizing what I learn.",
-      "Each step since then has added something I use in technical writing. An IT helpdesk internship showed me where users get stuck. At Analog Devices I worked with equipment in an industrial setting, prepared technical reports, fixed and documented equipment issues, and trained interns. Then I built software projects of my own, which gave me a developer\u2019s view of the products I will be writing about.",
-      "Technical writing is my current direction. It lets me use both sides of my background: understanding how things work, and explaining them clearly.",
+      "I\u2019m a Computer Engineering graduate from the Technological University of the Philippines, Manila (Class of 2025). I like understanding how something works, then explaining it so someone else can use it.",
+      "Technical writing lets me use both sides of that. I take on freelance work: procedures, user guides and reports. The timeline below shows the steps that brought me here.",
     ],
-    motto: "A curious mind, a versatile skill set, and a builder\u2019s mindset.",
+    motto: "",
     photo: "assets/rommel.jpg",
     photoAlt: "Portrait of Rommel Laman, smiling, seated on a wide stone staircase",
   },
