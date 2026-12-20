@@ -990,3 +990,11 @@ h1 > span.w{background:none;transition:none}
 .anat__txt{margin:0;font-size:.9rem;line-height:1.4;color:#1d2226}
 .hdoc--anat .hdoc__title{margin:0}
 @media (prefers-reduced-motion:reduce){.anat{animation:none}}
+
+/* Hero buttons: one size, one radius, an icon each */
+.actions .btn{gap:10px;min-height:54px;padding:0 22px;border-radius:14px;border-width:2px;font-size:1rem}
+.actions .btn--alt{background:var(--paper);color:var(--ink)}
+.actions .btn--alt:hover{background:var(--sun-soft)}
+.btn__ico{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sun);color:#1d2226;margin-right:-6px;transition:transform .3s var(--ease)}
+.btn--main:hover .btn__ico{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.btn--main:hover .btn__ico{transform:none}}

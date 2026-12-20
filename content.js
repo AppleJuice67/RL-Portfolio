@@ -17,7 +17,7 @@ window.SITE = {
   role: "Technical Writer",
   headline: "I write procedures, guides and reports that people can follow.",
   intro:
-    "I'm Rommel, a technical writer with a Computer Engineering degree. I have written technical reports on industrial equipment, trained interns on the process, and built my own apps, so I understand the work I document.",
+    "I'm Rommel, a technical writer with a Computer Engineering degree. I have written technical reports on industrial equipment, trained interns on the process, and built a few apps of my own. That background helps me follow the work I write about.",
 
   // One line about right now. Update when your situation changes.
   status: "Available now · Quezon City, Philippines",
