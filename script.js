@@ -107,6 +107,11 @@
         "<rect class=\"f pl\" x=\"214\" y=\"98\" width=\"170\" height=\"190\" rx=\"10\"/><path class=\"f\" d=\"M214 122h170\"/><circle class=\"gdot\" cx=\"228\" cy=\"110\" r=\"4\"/><circle class=\"f\" cx=\"242\" cy=\"110\" r=\"3\"/><circle class=\"f\" cx=\"255\" cy=\"110\" r=\"3\"/>" +
         LN("M230 142l8 6-8 6M248 154h30", .2, "pen") + LN("M230 178h90", .8) + LN("M246 198h70", 1.2) + LN("M246 218h96", 1.6) + LN("M230 238h54", 2) + LN("M230 258h80", 2.4) +
         POP("<rect class=\"cur\" x=\"318\" y=\"248\" width=\"8\" height=\"16\"/>", 2.9) + "</g>",
+      study: "<g class=\"prop\"><rect class=\"f pl\" x=\"60\" y=\"60\" width=\"200\" height=\"290\" rx=\"8\"/>" +
+        [100, 128, 156, 212, 240, 268, 296].map(function (y, i) { return LN("M80 " + y + "h" + (150 - (i % 3) * 22), .2 + i * .2, "th"); }).join("") +
+        POP("<rect class=\"f g\" x=\"76\" y=\"174\" width=\"168\" height=\"22\" rx=\"4\"/>", 1.6) + LN("M84 185h120", 1.8) +
+        [[90, .6], [160, 1.2], [230, 1.8]].map(function (c) { return POP("<rect class=\"f pl\" x=\"288\" y=\"" + c[0] + "\" width=\"96\" height=\"52\" rx=\"10\"/><circle class=\"gdot\" cx=\"304\" cy=\"" + (c[0] + 16) + "\" r=\"4\"/><path class=\"f th\" d=\"M298 " + (c[0] + 32) + "h66\"/>", c[1]); }).join("") +
+        "<g class=\"mag\"><circle class=\"f\" cx=\"0\" cy=\"0\" r=\"34\"/><path class=\"f pen\" d=\"M24 24l30 30\"/></g></g>",
       learn: "<g class=\"prop\">" +
         [[70, .1], [182, .8], [294, 1.5]].map(function (t) { return POP("<rect class=\"f pl\" x=\"" + t[0] + "\" y=\"50\" width=\"56\" height=\"56\" rx=\"12\"/>", t[1]); }).join("") +
         POP("<circle class=\"f\" cx=\"95\" cy=\"76\" r=\"10\"/><path class=\"f\" d=\"M102 83l11 11\"/>", .2) +
@@ -120,7 +125,7 @@
         "<g class=\"leaf leaf--r\" style=\"--d:3.3s\"><path class=\"f g\" d=\"M211 246c30-4 44-24 40-44-24 2-40 18-40 44z\"/></g>" +
         "<g class=\"leaf leaf--t\" style=\"--d:3.6s\"><path class=\"f g\" d=\"M210 204c-12-8-14-22-8-34 12 6 16 20 8 34z\"/></g></g>",
     };
-    var CAPS = { document: "Document: a procedure, written step by step.", build: "Build: an app taking shape.", learn: "Learn: understand, write, check, then grow." };
+    var CAPS = { study: "Study: research before writing.", document: "Document: a procedure, written step by step.", build: "Build: an app taking shape.", learn: "Learn: understand, write, check, then grow." };
     var svgS = "<svg class=\"doer__svg\" viewBox=\"0 0 420 420\" aria-hidden=\"true\" focusable=\"false\">" +
       "<rect class=\"bp-sheet\" x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\"/><rect x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\" fill=\"url(#bpm)\"/>";
     var keys = DO.rows.map(function (r) { return r.key; });

@@ -966,3 +966,8 @@ h1 > span.w{background:none;transition:none}
 94.4%{transform:translate(244px,302px)}
 100%{transform:translate(244px,302px);opacity:1}}
 @media (prefers-reduced-motion:reduce){.doer__svg .pose.is-on .ln,.doer__svg .pose.is-on .pop,.doer__svg .pose.is-on .leaf,.doer__svg .pose.is-on .penw,.doer__svg .pose.is-on .cur{animation:none}.doer__svg .ln{stroke-dasharray:none}}
+
+.doer__svg .mag{transform:translate(190px,185px)}
+.doer__svg .pose.is-on .mag{animation:doMag 2.4s var(--ease) both}
+@keyframes doMag{0%{transform:translate(110px,112px);opacity:0}15%{opacity:1}100%{transform:translate(190px,185px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.doer__svg .pose.is-on .mag{animation:none}}
