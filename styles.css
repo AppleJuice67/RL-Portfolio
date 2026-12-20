@@ -596,3 +596,55 @@ h2.dimh.in::after{transform:scaleX(1)}
 .about__frame:hover::before{transform:translate(-5px,-5px)}
 .about__frame:hover::after{transform:translate(5px,5px)}
 
+
+/* ---- Micro-animations ---- */
+main{overflow-x:clip}
+.hero{position:relative;isolation:isolate}
+.hero > :not(.wall){position:relative}
+
+/* Word wall */
+.wall{position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;overflow:hidden;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;user-select:none;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.wall__row{overflow:hidden;white-space:pre}
+.wall__in{display:inline-block;font:800 clamp(56px,11vw,150px)/1.02 var(--display);letter-spacing:-.04em;color:color-mix(in srgb,var(--blue) 7%,transparent);will-change:transform}
+
+/* Words slide up out of a mask when a heading arrives */
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em 0 .16em;margin:-.06em 0 -.16em}
+.split .wi{display:inline-block}
+.anim .split .wi{transform:translateY(112%);transition:transform .9s var(--ease);transition-delay:calc(var(--i) * 70ms)}
+.anim h1.split .wi{transition-delay:calc(var(--i) * 70ms + 150ms)}
+.anim.hero-in h1.split .wi,.anim h2.split.in .wi{transform:none}
+.anim h2.split:not(.in) .wi{transform:translateY(112%)}
+
+/* Hero: the small things arrive after the headline */
+.anim .status,.anim .intro,.anim .actions,.anim .note,.anim .hours,.anim #drawing{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.anim .status{transition-delay:.05s}
+.anim .intro{transition-delay:.7s}
+.anim .actions{transition-delay:.85s}
+.anim .note{transition-delay:.95s}
+.anim #drawing{transition-delay:1.05s}
+.anim .hours{transition-delay:1.2s}
+.anim.hero-in .status,.anim.hero-in .intro,.anim.hero-in .actions,.anim.hero-in .note,.anim.hero-in .hours,.anim.hero-in #drawing{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.anim .status,.anim .intro,.anim .actions,.anim .note,.anim .hours,.anim #drawing{opacity:1;transform:none;transition:none}}
+
+/* Buttons and links: lift on hover, press on click */
+.btn{transition:transform .35s var(--ease),background-color .25s,border-color .25s,color .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.97);transition-duration:.12s}
+.wlink{transition:letter-spacing .3s var(--ease),color .2s}
+.wlink:hover{letter-spacing:.01em}
+
+/* Header floats as a pill after you scroll */
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ground);border-bottom:1px solid var(--line);border-radius:0;transition:inset .5s var(--ease),border-radius .5s var(--ease),background-color .4s,border-color .4s,backdrop-filter .4s}
+.top.scrolled{background:transparent;border-bottom-color:transparent}
+.top.scrolled::before{inset:5px 10px;border:1px solid var(--line);border-radius:28px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px)}
+.top.scrolled .prog{left:30px;width:calc(100% - 60px);bottom:9px;height:2px;border-radius:2px}
+
+/* Menu marker */
+#nav{position:relative}
+.navpill{position:absolute;left:0;top:0;z-index:0;border-radius:10px;background:color-mix(in srgb,var(--sun) 22%,transparent);box-shadow:inset 0 -3px 0 var(--sun);pointer-events:none;opacity:0;transition:transform .55s var(--ease),width .55s var(--ease),height .3s,opacity .3s}
+#nav a{position:relative;z-index:1}
+#nav a[aria-current]{background:transparent;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.navpill,.top::before{transition:none}}
+/* Split words take the colour of their parent, so only the intended phrase stays blue */
+h1 .w,h1 .wi,h2 .w,h2 .wi{color:inherit}
+.wall__in{color:color-mix(in srgb,var(--blue) 5%,transparent)}

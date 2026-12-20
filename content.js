@@ -20,6 +20,14 @@ window.SITE = {
     "I'm Rommel, a Computer Engineering graduate. I have worked with industrial equipment and built my own apps, so I understand the things I document.",
 
   // One line about right now. Update when your situation changes.
+  /* Big pale words behind the hero. Each line drifts sideways as you scroll. Keep them true. */
+  wall: [
+    "Procedures · Guides · Reports · SOPs",
+    "Explore · Learn · Build · Document · Grow",
+    "Rommel Laman · Technical Writer",
+    "Computer Engineering · TUP Manila · Class of 2025",
+    "Quezon City · Philippines"
+  ],
   status: "Open to technical writing work, available now. Based in Quezon City, Philippines.",
 
   contact: {

@@ -591,4 +591,85 @@
     }
     window.addEventListener("scroll", spy, { passive: true }); window.addEventListener("resize", spy); spy();
   })();
+
+  /* Micro-animations: hero word wall, word-by-word headings, staggered cards, floating menu.
+     Everything is decoration over content that is already in the page. */
+  (function () {
+    var root = document.documentElement;
+    var hero = document.getElementById("top");
+
+    /* Split a heading into words that slide up out of a mask. Keeps child elements such as spans. */
+    var wi = 0;
+    function split(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var parts = n.nodeValue.split(/(\s+)/), frag = document.createDocumentFragment();
+          parts.forEach(function (p) {
+            if (!p) return;
+            if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(" ")); return; }
+            var w = el("span", "w"), i = el("span", "wi", p);
+            i.style.setProperty("--i", wi++); w.appendChild(i); frag.appendChild(w);
+          });
+          node.replaceChild(frag, n);
+        } else if (n.nodeType === 1) { split(n); }
+      });
+    }
+    if (!reduced) {
+      document.querySelectorAll("h1, h2").forEach(function (h) { wi = 0; h.classList.add("split"); split(h); });
+      root.classList.add("anim");
+      requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add("hero-in"); }); });
+    }
+
+    /* Word wall behind the hero: pale words, each line drifting its own way as you scroll */
+    var lines = (S.wall && S.wall.length) ? S.wall : null;
+    var rows = [];
+    if (hero && lines) {
+      var wall = el("div", "wall"); wall.setAttribute("aria-hidden", "true");
+      lines.forEach(function (t, i) {
+        var row = el("div", "wall__row"), inner = el("div", "wall__in");
+        var txt = (t + "  ·  "); inner.textContent = txt + txt + txt + txt + txt + txt;
+        row.appendChild(inner); wall.appendChild(row);
+        rows.push({ node: inner, dir: i % 2 ? 1 : -1, speed: 0.12 + (i % 3) * 0.07, base: (i % 2 ? -1 : 0) * 600 - i * 140 });
+      });
+      hero.insertBefore(wall, hero.firstChild);
+      var ticking = false;
+      var paintWall = function () {
+        ticking = false;
+        var y = window.scrollY;
+        if (y > window.innerHeight * 1.6) return;
+        rows.forEach(function (r) { r.node.style.transform = "translate3d(" + (r.base + r.dir * y * r.speed * 3).toFixed(1) + "px,0,0)"; });
+      };
+      paintWall();
+      if (!reduced) window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(paintWall); } }, { passive: true });
+    }
+
+    /* Header: becomes a floating pill once you scroll */
+    var top = document.querySelector("header.top");
+    function head() { top.classList.toggle("scrolled", window.scrollY > 24); }
+    window.addEventListener("scroll", head, { passive: true }); head();
+
+    /* Menu: one gold marker that slides to the section in view */
+    var nav = document.getElementById("nav");
+    var pill = el("span", "navpill"); pill.setAttribute("aria-hidden", "true"); nav.appendChild(pill);
+    function place() {
+      var a = nav.querySelector("a[aria-current]");
+      if (!a) { pill.style.opacity = 0; return; }
+      pill.style.opacity = 1;
+      pill.style.width = a.offsetWidth + "px";
+      pill.style.height = a.offsetHeight + "px";
+      pill.style.transform = "translate(" + a.offsetLeft + "px," + a.offsetTop + "px)";
+    }
+    new MutationObserver(place).observe(nav, { attributes: true, subtree: true, attributeFilter: ["aria-current"] });
+    window.addEventListener("resize", place); place();
+
+    /* Staggered entrance: neighbours arrive one after another, then the delay is dropped so hovers stay quick */
+    document.querySelectorAll(".rv").forEach(function (t) {
+      var sibs = t.parentNode ? Array.prototype.filter.call(t.parentNode.children, function (c) { return c.classList.contains("rv"); }) : [];
+      var i = sibs.indexOf(t);
+      if (i > 0) {
+        t.style.transitionDelay = Math.min(i, 5) * 90 + "ms";
+        t.addEventListener("transitionend", function () { t.style.transitionDelay = ""; }, { once: true });
+      }
+    });
+  })();
 })();
