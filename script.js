@@ -95,7 +95,6 @@
       li.appendChild(el("span", "does__n", String(i + 1)));
       li.appendChild(el("h3", "does__verb", d.verb));
       li.appendChild(el("p", "does__line", d.line));
-      var lk = el("p", "does__looks"); lk.appendChild(el("span", "", "In practice")); lk.appendChild(document.createTextNode(d.looks)); li.appendChild(lk);
       dl.appendChild(li);
     });
   }

@@ -149,9 +149,9 @@ window.SITE = {
     title: "What a technical writer does.",
     lede: "A technical writer makes things that are hard to follow easy to follow. This is how I work.",
     steps: [
-      { verb: "Understand", line: "I ask questions until I understand the process or the product myself.", looks: "Asking, observing, trying it first-hand" },
-      { verb: "Write", line: "I turn it into short steps, tables and diagrams in plain language.", looks: "Procedures, user guides, reports" },
-      { verb: "Check", line: "I read it the way someone new would, then fix what is unclear.", looks: "Reviews, revisions, version control" },
+      { verb: "Understand", line: "I ask questions until I understand the process or the product myself." },
+      { verb: "Write", line: "I turn it into short steps, tables and diagrams in plain language." },
+      { verb: "Check", line: "I read it the way someone new would, then fix what is unclear." },
     ],
   },
 
