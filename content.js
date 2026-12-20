@@ -144,7 +144,18 @@ window.SITE = {
     photoAlt: "Portrait of Rommel Laman, smiling, seated on a wide stone staircase",
   },
 
-  // Quick evidence right under the hero. Each item links to a real section.
+  // What a technical writer does, in my own plain words. Shown right under the hero.
+  does: {
+    title: "What a technical writer does.",
+    lede: "A technical writer makes things that are hard to follow easy to follow. This is how I work.",
+    steps: [
+      { verb: "Understand", line: "I ask questions until I understand the process or the product myself.", looks: "Asking, observing, trying it first-hand" },
+      { verb: "Write", line: "I turn it into short steps, tables and diagrams in plain language.", looks: "Procedures, user guides, reports" },
+      { verb: "Check", line: "I read it the way someone new would, then fix what is unclear.", looks: "Reviews, revisions, version control" },
+    ],
+  },
+
+  // Older strip of evidence tiles (no longer shown on the page). Each item links to a real section.
   proof: [
     { title: "A sample procedure", line: "Roles, numbered steps and a decision flowchart, in a fictional example.", href: "#writing", preview: "sample" },
     { title: "A rough note made clear", line: "Try the before and after demo.", href: "#skills", preview: "demo" },

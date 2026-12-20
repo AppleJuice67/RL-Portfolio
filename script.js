@@ -85,15 +85,20 @@
     return box;
   }
 
-  /* Proof strip */
-  var pl = $("proof");
-  (S.proof || []).forEach(function (p) {
-    var li = el("li"), a = el("a", "proof__link"); a.href = p.href;
-    var th = proofThumb(p); if (th) a.appendChild(th);
-    a.appendChild(el("span", "proof__title", p.title));
-    a.appendChild(el("span", "proof__line", p.line));
-    li.appendChild(a); pl.appendChild(li);
-  });
+  /* What a technical writer does */
+  var DO = S.does;
+  if (DO) {
+    $("doesh").textContent = DO.title; $("doesLede").textContent = DO.lede;
+    var dl = $("does");
+    DO.steps.forEach(function (d, i) {
+      var li = el("li", "does__item");
+      li.appendChild(el("span", "does__n", String(i + 1)));
+      li.appendChild(el("h3", "does__verb", d.verb));
+      li.appendChild(el("p", "does__line", d.line));
+      var lk = el("p", "does__looks"); lk.appendChild(el("span", "", "In practice")); lk.appendChild(document.createTextNode(d.looks)); li.appendChild(lk);
+      dl.appendChild(li);
+    });
+  }
 
   /* Skills */
   var K = S.skills;
@@ -721,7 +726,7 @@
   (function () {
     var heads = document.querySelectorAll("h2");
     heads.forEach(function (h) { h.classList.add("dimh"); });
-    var blocks = document.querySelectorAll(".proof__list > li, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
+    var blocks = document.querySelectorAll(".does__item, .does__head, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
     var targets = Array.prototype.slice.call(blocks).concat(Array.prototype.slice.call(heads));
     if (reduced || !("IntersectionObserver" in window)) { targets.forEach(function (t) { t.classList.add("in"); }); }
     else {

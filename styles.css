@@ -868,3 +868,19 @@ h1 > span.w{background:none;transition:none}
 .paper{overflow:clip}
 .viewer__ctrl{position:sticky;top:76px;z-index:6;width:fit-content;margin:0 auto 16px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--paper) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .viewer__ctrl{background:var(--paper);box-shadow:0 10px 24px -14px rgba(29,34,38,.35)}
+
+/* What a technical writer does */
+.does{max-width:var(--max);margin:0 auto;padding:clamp(28px,6vh,64px) var(--pad) 0}
+.does__head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,64px);align-items:end;padding-top:clamp(18px,3vh,30px);border-top:1.5px solid var(--ink)}
+.does__head h2{font:700 clamp(1.6rem,2.6vw,2.4rem)/1.1 var(--display);letter-spacing:-.025em}
+.does__lede{color:var(--muted);max-width:36em;text-wrap:pretty}
+.does__list{list-style:none;margin:clamp(22px,4vh,40px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);counter-reset:d}
+.does__item{position:relative;padding:22px 24px 22px;border:1.5px solid var(--ink);border-radius:14px;background:var(--paper);transition:transform .5s var(--ease),border-color .3s}
+.does__item:hover{transform:translateY(-4px);border-color:var(--blue)}
+.does__n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);font:700 .85rem var(--display);font-variant-numeric:tabular-nums}
+.does__verb{margin:18px 0 8px;font:800 clamp(1.9rem,3vw,2.7rem)/1 var(--display);letter-spacing:-.03em}
+.does__line{color:var(--ink);font-size:1.02rem;line-height:1.55;max-width:30ch;text-wrap:pretty}
+.does__looks{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);color:var(--muted);font-size:.92rem;line-height:1.45}
+.does__looks span{display:block;margin-bottom:2px;font:700 .8rem var(--display);color:var(--blue);letter-spacing:.02em}
+@media (max-width:860px){.does__head{grid-template-columns:1fr}.does__list{grid-template-columns:1fr}.does__line{max-width:none}}
+@media (prefers-reduced-motion:reduce){.does__item{transition:none}.does__item:hover{transform:none}}
