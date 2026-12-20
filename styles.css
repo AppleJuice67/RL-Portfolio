@@ -1148,3 +1148,7 @@ h1 > span.w{background:none;transition:none}
 .foot .brief .brief__go{margin-top:20px;width:100%;justify-content:center}
 .brief__note{margin-top:10px;font-size:.88rem;color:var(--muted);text-align:center}
 [data-theme="dark"] .brief__err,[data-theme="dark"] .brief__in[aria-invalid="true"]{color:#ff8a7a;border-color:#ff8a7a}
+.brief--simple .brief__h{font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.15;letter-spacing:-.02em}
+.brief__p{margin-top:12px;color:var(--muted);font-size:1.05rem;max-width:32ch}
+.foot .brief--simple .brief__go{margin-top:24px}
+.brief__mail{margin-top:12px;text-align:center;font:600 .92rem var(--display);color:var(--muted);overflow-wrap:anywhere}

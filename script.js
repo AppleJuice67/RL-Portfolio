@@ -552,7 +552,7 @@
   var c = S.contact;
   $("footLede").textContent = c.pitch || "";
   var hire = $("hire");
-  /* Contact: a three-line project brief that opens a ready-made email, plus the other ways to reach me. */
+  /* Contact: one simple card, plus the other ways to reach me. */
   (function () {
     var intro = document.querySelector(".foot__intro");
     if (!intro || !c.email) return;
@@ -600,38 +600,13 @@
       else done(false);
     });
 
-    /* The brief */
-    var f = el("form", "brief"); f.noValidate = true; f.setAttribute("aria-labelledby", "briefH");
-    var head = el("div", "brief__head");
-    var h = el("h3", "brief__h", "Project brief"); h.id = "briefH"; head.appendChild(h);
-    head.appendChild(el("span", "brief__no", "3 questions"));
-    f.appendChild(head);
-    var FIELDS = [
-      { id: "bWhat", label: "What needs writing?", ph: "A user guide for our booking app", need: true },
-      { id: "bWho", label: "Who will read it?", ph: "New front-desk staff" },
-      { id: "bWhen", label: "When do you need it?", ph: "By the end of March" }
-    ];
-    var inputs = {};
-    FIELDS.forEach(function (d, i) {
-      var row = el("div", "brief__row");
-      var l = el("label", "brief__l"); l.htmlFor = d.id;
-      l.appendChild(el("span", "brief__n", String(i + 1)));
-      l.appendChild(document.createTextNode(d.label));
-      var inp = el("input", "brief__in"); inp.id = d.id; inp.type = "text"; inp.placeholder = d.ph; inp.autocomplete = "off"; inp.maxLength = 300;
-      row.appendChild(l); row.appendChild(inp);
-      if (d.need) { var er = el("p", "brief__err"); er.id = d.id + "Err"; inp.setAttribute("aria-describedby", er.id); row.appendChild(er); inp.addEventListener("input", function () { er.textContent = ""; inp.removeAttribute("aria-invalid"); }); }
-      f.appendChild(row); inputs[d.id] = inp;
-    });
-    var go = el("button", "btn btn--sun brief__go", "Send as email"); go.type = "submit";
+    /* A simple card: one question, one button */
+    var f = el("div", "brief brief--simple");
+    var h = el("h3", "brief__h", "Got a project in mind?"); f.appendChild(h);
+    f.appendChild(el("p", "brief__p", "Send me a message. A line or two is enough, and I\u2019ll take it from there."));
+    var go = el("a", "btn btn--sun brief__go", "Email me"); go.href = "mailto:" + c.email + "?subject=" + encodeURIComponent("Hello from your portfolio");
     f.appendChild(go);
-    f.appendChild(el("p", "brief__note", "This opens your email app with the message written. Nothing is sent until you press send."));
-    f.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var what = inputs.bWhat.value.trim(), who = inputs.bWho.value.trim(), when = inputs.bWhen.value.trim();
-      if (!what) { $("bWhatErr").textContent = "Tell me what needs writing first."; inputs.bWhat.setAttribute("aria-invalid", "true"); inputs.bWhat.focus(); return; }
-      var body = "Hi Rommel,\r\n\r\nWhat needs writing: " + what + "\r\nWho will read it: " + (who || "-") + "\r\nWhen I need it: " + (when || "-") + "\r\n\r\n";
-      location.href = "mailto:" + c.email + "?subject=" + encodeURIComponent("Project brief: " + what.slice(0, 60)) + "&body=" + encodeURIComponent(body);
-    });
+    f.appendChild(el("p", "brief__mail", c.email));
     hire.appendChild(f);
   })();
 

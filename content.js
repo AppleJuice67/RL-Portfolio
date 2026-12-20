@@ -46,7 +46,7 @@ window.SITE = {
       { via: "whatsapp", text: "WhatsApp" },
       { via: "viber", text: "Viber" },
     ],
-    pitch: "Answer three short questions and I\u2019ll reply by email with how I would approach it.",
+    pitch: "A guide, a procedure, a report, or something that is hard to follow. I\u2019m happy to help.",
     greeting: "Hi, I\u2019m Rommel. What are you working on?",
     notes: "https://applejuice67.github.io/blog_app/",
   },
