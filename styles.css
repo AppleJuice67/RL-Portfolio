@@ -983,3 +983,10 @@ h1 > span.w{background:none;transition:none}
 @keyframes hdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes hdTick{from{opacity:0;transform:rotate(45deg) scale(.4)}to{opacity:1;transform:rotate(45deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.hdoc__checks li,.hdoc__checks li::after{animation:none}}
+
+.hdoc--anat{gap:12px}
+.anat{display:grid;gap:5px;animation:hdIn .5s var(--ease) var(--d,0s) both}
+.anat__tag{justify-self:start;font:700 .72rem var(--display);letter-spacing:.01em;padding:2px 9px;border-radius:99px;background:var(--sun-soft);border:1.5px solid #1d2226;color:#1d2226}
+.anat__txt{margin:0;font-size:.9rem;line-height:1.4;color:#1d2226}
+.hdoc--anat .hdoc__title{margin:0}
+@media (prefers-reduced-motion:reduce){.anat{animation:none}}

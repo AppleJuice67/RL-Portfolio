@@ -146,17 +146,13 @@ window.SITE = {
 
   // Card in the hero. General, not tied to any employer.
   heroCard: {
-    label: "My checklist", tag: "Every document",
-    title: "A document is done when:",
-    items: [
-      "It is written for one reader and one goal.",
-      "Every step is a single action.",
-      "I have followed it exactly as written.",
-      "Someone who knows the subject has checked it.",
-      "It shows its version and date.",
-    ],
+    parts: { title: "Names the task", before: "Before you start", steps: "One action per step", result: "Expected result" },
+    title: "Reset your password",
+    before: "You need access to the email address on your account.",
+    steps: ["Select Forgot password on the sign-in page.", "Enter your email address and select Send link.", "Open the email and select the link inside."],
+    result: "You see the sign-in page with a new password saved.",
     cta: "See how I work", href: "#how",
-    caption: "The standard I hold my own writing to.",
+    caption: "A made-up example, marked up to show the parts.",
   },
 
   // What I Do. Three rows; the figure beside them changes pose with the open row. Facts only.

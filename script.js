@@ -169,15 +169,20 @@
     open(keys[0]);
   }
 
-  /* Hero card: a checklist of what "done" means for a document (data in content.js: heroCard) */
+  /* Hero card: an annotated mini guide (general example; data in content.js: heroCard) */
   var hd = $("heroDoc"), hc = S.heroCard;
   if (hd && hc) {
-    var card = el("a", "hdoc hdoc--check sheet"); card.href = hc.href; card.setAttribute("aria-label", hc.title);
-    var hh = el("div", "hdoc__head"); hh.appendChild(el("span", "", hc.label)); hh.appendChild(el("span", "sheet__code", hc.tag)); card.appendChild(hh);
-    card.appendChild(el("p", "hdoc__title", hc.title));
-    var cl = el("ul", "hdoc__checks");
-    hc.items.forEach(function (t, i) { var li = el("li", "", t); li.style.setProperty("--d", (0.5 + i * 0.28) + "s"); cl.appendChild(li); });
-    card.appendChild(cl);
+    var card = el("a", "hdoc hdoc--anat sheet"); card.href = hc.href; card.setAttribute("aria-label", hc.cta);
+    var n = 0;
+    function part(tag, node) {
+      var w = el("div", "anat"); w.style.setProperty("--d", (0.3 + n * 0.45) + "s"); n++;
+      w.appendChild(el("span", "anat__tag", tag)); w.appendChild(node); card.appendChild(w);
+    }
+    part(hc.parts.title, el("p", "hdoc__title", hc.title));
+    part(hc.parts.before, el("p", "anat__txt", hc.before));
+    var hol = el("ol", "hdoc__steps"); hc.steps.forEach(function (t) { hol.appendChild(el("li", "", t)); });
+    part(hc.parts.steps, hol);
+    part(hc.parts.result, el("p", "anat__txt", hc.result));
     card.appendChild(el("span", "hdoc__cta", hc.cta));
     hd.appendChild(card);
     hd.appendChild(el("p", "hdoc__cap", hc.caption));
