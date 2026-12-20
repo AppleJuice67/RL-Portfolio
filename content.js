@@ -53,11 +53,10 @@ window.SITE = {
 
   // Sections appear in the navigation only when ready is true.
   nav: [
-    { label: "What I do", href: "#skills", ready: true },
+    { label: "Home", href: "#top", ready: true },
     { label: "About", href: "#about", ready: true },
-    { label: "Journey", href: "#journey", ready: true },
-    { label: "Work", href: "#work", ready: true },
-    { label: "RL Notes", href: "#notes", ready: false },
+    { label: "Experience", href: "#journey", ready: true },
+    { label: "Projects", href: "#work", ready: true },
     { label: "Contact", href: "#contact", ready: true },
   ],
 

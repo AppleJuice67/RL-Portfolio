@@ -433,8 +433,6 @@
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); var f = t === t2; pick(f); (f ? t1 : t2).focus(); }
       });
     });
-    var wl = el("li"), wa = el("a", "", "Writing"); wa.href = "#writing"; wl.appendChild(wa);
-    nav.insertBefore(wl, nav.children[1] || null);
   }
 
   /* About */
