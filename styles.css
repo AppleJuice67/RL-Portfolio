@@ -974,3 +974,12 @@ h1 > span.w{background:none;transition:none}
 
 .hdoc__lab{font:700 .9rem var(--display);color:#5a636b;margin:6px 0 -2px}
 .hdoc__raw{margin:0;padding:10px 12px;border:1.5px dashed #8a929a;border-radius:8px;background:#f3f1ea;font:.82rem/1.45 ui-monospace,Consolas,monospace;color:#4a525a;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+
+.hdoc--check .hdoc__title{margin:8px 0 4px}
+.hdoc__checks{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.hdoc__checks li{position:relative;padding-left:32px;font-size:.92rem;line-height:1.4;color:#1d2226;animation:hdIn .5s var(--ease) var(--d,0s) both}
+.hdoc__checks li::before{content:"";position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;background:var(--sun-soft);border:1.5px solid #1d2226}
+.hdoc__checks li::after{content:"";position:absolute;left:7px;top:5px;width:6px;height:10px;border:solid #1d2226;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(1);animation:hdTick .35s var(--ease) calc(var(--d,0s) + .15s) both}
+@keyframes hdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes hdTick{from{opacity:0;transform:rotate(45deg) scale(.4)}to{opacity:1;transform:rotate(45deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.hdoc__checks li,.hdoc__checks li::after{animation:none}}

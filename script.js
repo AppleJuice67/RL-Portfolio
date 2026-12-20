@@ -169,20 +169,18 @@
     open(keys[0]);
   }
 
-  /* Hero card: a rough note made clear (general example, same as the demo in Skills) */
-  var hd = $("heroDoc"), dm = S.skills && S.skills.demo;
-  if (hd && dm) {
-    var card = el("a", "hdoc sheet"); card.href = "#skills"; card.setAttribute("aria-label", "Try the before and after demo");
-    var hh = el("div", "hdoc__head"); hh.appendChild(el("span", "", dm.title)); hh.appendChild(el("span", "sheet__code", "Example")); card.appendChild(hh);
-    card.appendChild(el("p", "hdoc__lab", "Before"));
-    card.appendChild(el("p", "hdoc__raw", dm.before));
-    card.appendChild(el("p", "hdoc__sub", "After"));
-    var hol = el("ol", "hdoc__steps");
-    dm.steps.slice(0, 3).forEach(function (t) { hol.appendChild(el("li", "", t)); });
-    card.appendChild(hol);
-    card.appendChild(el("span", "hdoc__cta", "Try the demo"));
+  /* Hero card: a checklist of what "done" means for a document (data in content.js: heroCard) */
+  var hd = $("heroDoc"), hc = S.heroCard;
+  if (hd && hc) {
+    var card = el("a", "hdoc hdoc--check sheet"); card.href = hc.href; card.setAttribute("aria-label", hc.title);
+    var hh = el("div", "hdoc__head"); hh.appendChild(el("span", "", hc.label)); hh.appendChild(el("span", "sheet__code", hc.tag)); card.appendChild(hh);
+    card.appendChild(el("p", "hdoc__title", hc.title));
+    var cl = el("ul", "hdoc__checks");
+    hc.items.forEach(function (t, i) { var li = el("li", "", t); li.style.setProperty("--d", (0.5 + i * 0.28) + "s"); cl.appendChild(li); });
+    card.appendChild(cl);
+    card.appendChild(el("span", "hdoc__cta", hc.cta));
     hd.appendChild(card);
-    hd.appendChild(el("p", "hdoc__cap", "The same advice, before and after. An example I wrote."));
+    hd.appendChild(el("p", "hdoc__cap", hc.caption));
     hd.hidden = false;
   }
 

@@ -144,6 +144,21 @@ window.SITE = {
     photoAlt: "Portrait of Rommel Laman, smiling, seated on a wide stone staircase",
   },
 
+  // Card in the hero. General, not tied to any employer.
+  heroCard: {
+    label: "My checklist", tag: "Every document",
+    title: "A document is done when:",
+    items: [
+      "It is written for one reader and one goal.",
+      "Every step is a single action.",
+      "I have followed it exactly as written.",
+      "Someone who knows the subject has checked it.",
+      "It shows its version and date.",
+    ],
+    cta: "See how I work", href: "#how",
+    caption: "The standard I hold my own writing to.",
+  },
+
   // What I Do. Three rows; the figure beside them changes pose with the open row. Facts only.
   does: {
     title: "What I Do.",
