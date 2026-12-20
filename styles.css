@@ -1015,3 +1015,12 @@ h1 > span.w{background:none;transition:none}
 .how.is-scroll{height:calc(100vh + 330vh);padding-top:0;padding-bottom:0}
 .how.is-scroll .how__pin{position:sticky;top:64px;min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;padding:20px 0}
 .how.is-scroll .note{min-height:0}
+
+/* Moment labels read as buttons */
+.hours{height:64px}
+.hr{top:4px;min-width:84px;min-height:52px;background:var(--paper);border:1.5px solid var(--muted);box-shadow:none;transition:background-color .2s,border-color .2s,transform .3s var(--ease)}
+.hr:hover{background:var(--sun-soft);border-color:var(--ink);transform:translateX(-50%) translateY(-2px)}
+.hr:has(input:checked){background:var(--sun-soft);border-color:var(--ink);border-width:2px}
+.hr__t{color:var(--muted)}
+@media (max-width:899px){.hr{min-width:44px}}
+@media (prefers-reduced-motion:reduce){.hr:hover{transform:translateX(-50%)}}
