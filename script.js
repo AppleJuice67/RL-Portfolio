@@ -205,8 +205,14 @@
       var af = el("div", "rl rl--after"); af.appendChild(el("p", "rl__lab", "After"));
       if (Array.isArray(r.after)) { var ol = el("ol", "rl__steps"); r.after.forEach(function (t) { ol.appendChild(el("li", "", t)); }); af.appendChild(ol); }
       else af.appendChild(el("p", "rl__txt", r.after));
-      pair.appendChild(bf); pair.appendChild(af); li.appendChild(pair); li.appendChild(el("p", "rl__why", r.why)); hwl.appendChild(li);
+      pair.appendChild(bf); pair.appendChild(af); var ar = el("span", "rule__arrow"); ar.setAttribute("aria-hidden", "true"); ar.innerHTML = "<svg viewBox=\"0 0 48 20\" width=\"48\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path pathLength=\"1\" d=\"M3 10h40M35 3l8 7-8 7\"/></svg>"; pair.insertBefore(ar, af);
+      li.appendChild(pair); li.appendChild(el("p", "rl__why", r.why)); hwl.appendChild(li);
     });
+    if ("IntersectionObserver" in window && !reduced) {
+      hwl.classList.add("is-anim");
+      var rio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); rio.unobserve(e.target); } }); }, { threshold: 0.45 });
+      hwl.querySelectorAll(".rule").forEach(function (n) { rio.observe(n); });
+    }
   }
 
   /* "What I write" list removed from the page; its data (skills.writing) stays in content.js. */
@@ -686,16 +692,28 @@
   var howEl = $('how'), pinEl = howEl.querySelector('.how__pin'), inputs = [], PIN_TOP = 64, scrollTick = 0;
   var mins = S.moments.map(function (m) { var p = m.time.split(':'); return +p[0] * 60 + +p[1]; });
   function fmt(t) { t = Math.round(t); var h = Math.floor(t / 60), mm = t % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
-  function usePin() { return !reduced && window.innerWidth >= 900 && window.innerHeight >= 640; }
+  var reachedEnd = false;
+  function usePin() { if (howEl.classList.contains('is-played')) return false; return !reduced && window.innerWidth >= 900 && window.innerHeight >= 640; }
   function span() { return Math.max(1, howEl.offsetHeight - pinEl.offsetHeight); }
   function onScroll() {
     scrollTick = 0;
     var r = howEl.getBoundingClientRect(), p = Math.max(0, Math.min(1, (PIN_TOP - r.top) / span()));
+    if (p >= 0.999) reachedEnd = true;
+    if (reachedEnd && r.bottom < 0) { collapsePin(); return; }
     var x = p * 4, seg = Math.min(3, Math.floor(x)), f = x - seg, pos = STATIONS[seg] + (STATIONS[seg + 1] - STATIONS[seg]) * f;
     var i = Math.min(4, Math.round(x));
     shown = pos; drawBeam(pos); $('pf').setAttribute('d', 'M' + STATIONS[0] + ' -52H' + pos);
     if (i !== current) { current = i; paintMoment(i); inputs.forEach(function (n, k) { n.checked = k === i; }); }
     $('noteTime').textContent = fmt(mins[seg] + (mins[seg + 1] - mins[seg]) * f);
+  }
+  /* Once the day has played and the visitor has scrolled past it, the long scroll effect is not repeated: the section collapses to its finished state, so scrolling back up is quick. */
+  function collapsePin() {
+    var ref = howEl.nextElementSibling, t0 = ref.getBoundingClientRect().top;
+    howEl.classList.remove('is-scroll'); howEl.classList.add('is-played');
+    var dy = ref.getBoundingClientRect().top - t0; /* keeps what the visitor sees in place, whether or not the browser already adjusted */
+    if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: 'instant' });
+    current = 4; goTo(4, true); $('pf').setAttribute('d', 'M' + STATIONS[0] + ' -52H' + STATIONS[4]); $('noteTime').textContent = S.moments[4].time;
+    inputs.forEach(function (n, k) { n.checked = k === 4; });
   }
   function toMoment(i) {
     var top = window.scrollY + howEl.getBoundingClientRect().top - PIN_TOP + (i / 4) * span() + 1;
@@ -810,7 +828,7 @@
   (function () {
     var heads = document.querySelectorAll("h2");
     heads.forEach(function (h) { h.classList.add("dimh"); });
-    var blocks = document.querySelectorAll(".drow, .doer, .does__head, .skills__top > *, .rule, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
+    var blocks = document.querySelectorAll(".drow, .doer, .does__head, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
     var targets = Array.prototype.slice.call(blocks).concat(Array.prototype.slice.call(heads));
     if (reduced || !("IntersectionObserver" in window)) { targets.forEach(function (t) { t.classList.add("in"); }); }
     else {
