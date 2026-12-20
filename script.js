@@ -523,33 +523,40 @@
       box.appendChild(sv); amb.appendChild(box);
       return { box: box, base: m[2], speed: m[3] };
     });
+    var SM = window.__sm = { hooks: [] };
+    var ss = window.scrollY;
     var mx = -9999, my = -9999, sy = 0, ticking = false, canHover = matchMedia("(hover: hover)").matches;
-    var prog = el("span", "prog"); prog.setAttribute("aria-hidden", "true"); document.querySelector("header.top").appendChild(prog);
+    var prog = el("span", "prog"); prog.setAttribute("aria-hidden", "true"); document.body.appendChild(prog);
     var ledgerEl = $("ledger");
     function frame() {
       ticking = false;
       var vh = window.innerHeight, H = vh + 240;
-      var gy = reduced ? 0 : -((sy * 0.25) % 120);
+      /* ease the scroll position so every scroll-linked thing glides instead of jumping */
+      ss = reduced ? sy : ss + (sy - ss) * 0.12;
+      var moving = Math.abs(sy - ss) > 0.4;
+      if (!moving) ss = sy;
+      var gy = reduced ? 0 : -((ss * 0.25) % 120);
       grid.style.transform = spot.style.transform = "translate3d(0," + gy + "px,0)";
       if (canHover) { spot.style.setProperty("--mx", mx + "px"); spot.style.setProperty("--my", (my + 120 - gy) + "px"); }
       if (!reduced) items.forEach(function (it) {
-        var y = ((it.base * H - sy * it.speed) % H + H) % H - 120;
+        var y = ((it.base * H - ss * it.speed) % H + H) % H - 120;
         it.box.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
       });
       var max = document.documentElement.scrollHeight - vh;
-      prog.style.setProperty("--p", max > 0 ? Math.min(1, sy / max).toFixed(4) : 0);
+      prog.style.setProperty("--p", max > 0 ? Math.max(0, Math.min(1, ss / max)).toFixed(4) : 0);
+      SM.hooks.forEach(function (h) { h(ss, vh); });
       /* Journey timeline: the gold line draws down the spine and lights each stop as it passes. */
       if (ledgerEl) {
-        var r = ledgerEl.getBoundingClientRect(), line = vh * 0.6;
-        var p = Math.max(0, Math.min(1, (line - r.top) / r.height));
+        var lag = sy - ss, r = ledgerEl.getBoundingClientRect(), line = vh * 0.6;
+        var p = Math.max(0, Math.min(1, (line - (r.top + lag)) / r.height));
         ledgerEl.style.setProperty("--tl", (p * 100).toFixed(2) + "%");
         ledgerEl.querySelectorAll(".row").forEach(function (row) {
           var n = row.querySelector(".row__node").getBoundingClientRect();
-          row.classList.toggle("is-lit", reduced || n.top + n.height / 2 < line);
+          row.classList.toggle("is-lit", reduced || n.top + lag + n.height / 2 < line);
         });
       }
     }
-    function ask() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+    function ask() { if (!ticking) { ticking = true; requestAnimationFrame(function () { frame(); if (Math.abs(sy - ss) > 0.4) ask(); }); } }
     window.addEventListener("scroll", function () { sy = window.scrollY; ask(); }, { passive: true });
     window.addEventListener("resize", ask);
     if (canHover) window.addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; ask(); }, { passive: true });
@@ -638,10 +645,17 @@
         var y = window.scrollY + window.innerHeight * 0.4, cur = -1;
         steps.forEach(function (st, i) { if (!st.sec.hidden && st.sec.offsetHeight && st.sec.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
         dots.forEach(function (d, i) { d.classList.toggle("is-done", i < cur); d.classList.toggle("is-now", i === cur); });
-        fill.style.transform = "scaleY(" + (cur < 0 ? 0 : (steps.length > 1 ? cur / (steps.length - 1) : 1)).toFixed(3) + ")";
         rail.classList.toggle("on", window.scrollY > window.innerHeight * 0.5);
       }
       window.addEventListener("scroll", paint, { passive: true }); window.addEventListener("resize", paint); paint();
+      function glide(y, vh) {
+        var probe = y + vh * 0.4, n = steps.length, cur = -1, tops = steps.map(function (st) { return st.sec.getBoundingClientRect().top + window.scrollY; });
+        tops.forEach(function (t, i) { if (t <= probe) cur = i; });
+        var v = 0;
+        if (cur >= 0) { v = cur; if (cur < n - 1) v += Math.max(0, Math.min(1, (probe - tops[cur]) / Math.max(1, tops[cur + 1] - tops[cur]))); }
+        fill.style.transform = "scaleY(" + (n > 1 ? Math.min(1, v / (n - 1)) : 1).toFixed(4) + ")";
+      }
+      if (window.__sm) window.__sm.hooks.push(glide);
     })();
     /* Header: becomes a floating pill once you scroll */
     var top = document.querySelector("header.top");

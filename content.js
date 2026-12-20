@@ -20,7 +20,7 @@ window.SITE = {
     "I'm Rommel, a Computer Engineering graduate. I have worked with industrial equipment and built my own apps, so I understand the things I document.",
 
   // One line about right now. Update when your situation changes.
-  status: "Open to technical writing work, available now. Based in Quezon City, Philippines.",
+  status: "Available now · Quezon City, Philippines",
 
   contact: {
     email: "rmmllaman@gmail.com",

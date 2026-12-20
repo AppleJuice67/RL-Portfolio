@@ -665,3 +665,11 @@ h1 > span.w{background:none;transition:none}
 .hero-in h1 > span.w,html:not(.anim) h1 > span.w{background:none}
 .steps{width:32px}
 .step__l{position:absolute;right:42px;top:50%;margin:-16px 0 0;height:32px;display:flex;align-items:center;padding:0 10px}
+
+/* Progress line: fixed along the very top of the screen, driven by the eased scroll */
+.prog{position:fixed;top:0;bottom:auto;left:0;width:100%;height:3px;z-index:30}
+.top.scrolled .prog{left:0;width:100%;bottom:auto;height:3px;border-radius:0}
+.steps__fill{transition:none}
+@media (max-width:780px){
+  .top.scrolled::before{inset:4px 4px;border-radius:22px}
+}
