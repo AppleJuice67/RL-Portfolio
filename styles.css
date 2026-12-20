@@ -804,3 +804,7 @@ h1 > span.w{background:none;transition:none}
 .chat__card--linkedin{background:color-mix(in srgb,var(--b) 32%,transparent)}
 .chat__card--github{background:color-mix(in srgb,var(--b) 16%,transparent)}
 .chat__card--email .chat__icon,.chat__card--linkedin .chat__icon{background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.6)}
+
+.chat__card--whatsapp{--b:#25d366;background:color-mix(in srgb,var(--b) 24%,transparent)}
+.chat__card--viber{--b:#7360f2;background:color-mix(in srgb,var(--b) 32%,transparent)}
+.chat__card--whatsapp .chat__icon,.chat__card--viber .chat__icon{background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.6)}

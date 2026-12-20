@@ -26,6 +26,9 @@ window.SITE = {
     email: "rmmllaman@gmail.com",
     github: "https://github.com/AppleJuice67",
     linkedin: "https://www.linkedin.com/in/rommel-laman-5268a531a/",
+    // Messaging apps. Add your number with the country code, for example "+63 900 000 0000". Empty means the card stays hidden.
+    whatsapp: "",
+    viber: "",
     // Shown in the contact card at the bottom of the page.
     availability: "Available now for technical writing work",
     // What you are looking for. Shown in the contact card. Change a value when your situation changes.
@@ -40,7 +43,8 @@ window.SITE = {
     steps: [
       { via: "email", text: "Email" },
       { via: "linkedin", text: "LinkedIn" },
-      { via: "github", text: "GitHub" },
+      { via: "whatsapp", text: "WhatsApp" },
+      { via: "viber", text: "Viber" },
     ],
     pitch: "A project, an idea, or a process that is hard to follow? Tell me what you have in mind and we will work it out together.",
     greeting: "Hi, I\u2019m Rommel. What are you working on?",
