@@ -169,6 +169,23 @@
     open(keys[0]);
   }
 
+  /* Hero card: a rough note made clear (general example, same as the demo in Skills) */
+  var hd = $("heroDoc"), dm = S.skills && S.skills.demo;
+  if (hd && dm) {
+    var card = el("a", "hdoc sheet"); card.href = "#skills"; card.setAttribute("aria-label", "Try the before and after demo");
+    var hh = el("div", "hdoc__head"); hh.appendChild(el("span", "", dm.title)); hh.appendChild(el("span", "sheet__code", "Example")); card.appendChild(hh);
+    card.appendChild(el("p", "hdoc__lab", "Before"));
+    card.appendChild(el("p", "hdoc__raw", dm.before));
+    card.appendChild(el("p", "hdoc__sub", "After"));
+    var hol = el("ol", "hdoc__steps");
+    dm.steps.slice(0, 3).forEach(function (t) { hol.appendChild(el("li", "", t)); });
+    card.appendChild(hol);
+    card.appendChild(el("span", "hdoc__cta", "Try the demo"));
+    hd.appendChild(card);
+    hd.appendChild(el("p", "hdoc__cap", "The same advice, before and after. An example I wrote."));
+    hd.hidden = false;
+  }
+
   /* Skills */
   var K = S.skills;
   $("sh").textContent = K.title;
@@ -471,23 +488,6 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(paginate);
 
     /* Hero: a small preview of the sample procedure, linking to the full document */
-    var hd = $("heroDoc");
-    if (hd) {
-      var steps = (it.blocks.filter(function (x) { return x.t === "ol"; })[0] || { items: [] }).items.slice(0, 4);
-      var card = el("a", "hdoc sheet"); card.href = "#writing"; card.setAttribute("aria-label", "Read the writing sample: " + it.title);
-      var hh = el("div", "hdoc__head"), hl = el("span", "sheet__co"), hg = el("span", "sheet__logo"); hg.setAttribute("aria-hidden", "true");
-      hl.appendChild(hg); hl.appendChild(document.createTextNode(ctl ? ctl.company : "")); hh.appendChild(hl);
-      hh.appendChild(el("span", "sheet__code", ctl ? ctl.code : "")); card.appendChild(hh);
-      card.appendChild(el("p", "hdoc__title", it.title));
-      card.appendChild(el("p", "hdoc__sub", "5. Procedure"));
-      var hol = el("ol", "hdoc__steps");
-      steps.forEach(function (t) { hol.appendChild(el("li", "", t)); });
-      card.appendChild(hol);
-      var hcta = el("span", "hdoc__cta", "Read the sample"); card.appendChild(hcta);
-      hd.appendChild(card);
-      hd.appendChild(el("p", "hdoc__cap", "A sample procedure I wrote. It is a fictional example."));
-      hd.hidden = false;
-    }
     var sp = $("showsPane");
     sp.appendChild(el("h3", "doc__title", "What this sample shows"));
     var dl = el("dl", "shows__list");
