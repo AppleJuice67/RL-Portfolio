@@ -89,28 +89,40 @@
   var DO = S.does;
   if (DO) {
     $("doesh").textContent = DO.title; $("doesLede").textContent = DO.lede;
-    var head = function (rot) {
-      return "<g class=\"doer__head\" transform=\"rotate(" + rot + " 146 198)\"><path class=\"f\" d=\"M146 206v-14\"/><circle class=\"f pl\" cx=\"150\" cy=\"166\" r=\"24\"/>" +
-        "<path class=\"hair\" d=\"M127 162C124 138 152 128 170 142c7 6 7 15 3 21-12-10-28-12-46-1z\"/><path class=\"f\" d=\"M173 168q6 5 0 9\"/></g>";
-    };
-    var armBase = "<path class=\"f\" d=\"M140 214L178 246 250 238\"/><circle class=\"f pl\" cx=\"250\" cy=\"238\" r=\"6\"/>";
+    var LN = function (d, delay, cls) { return "<path class=\"f ln" + (cls ? " " + cls : "") + "\" pathLength=\"1\" style=\"--d:" + delay + "s\" d=\"" + d + "\"/>"; };
+    var POP = function (inner, delay) { return "<g class=\"pop\" style=\"--d:" + delay + "s\">" + inner + "</g>"; };
+    var docRows = "";
+    [[158, .4], [192, 1], [226, 1.6], [260, 2.2]].forEach(function (r) {
+      docRows += POP("<circle class=\"f pl\" cx=\"140\" cy=\"" + r[0] + "\" r=\"9\"/><path class=\"f th\" d=\"M136 " + r[0] + "l3 3 5-6\"/>", r[1]) + LN("M160 " + r[0] + "h110", r[1]) + LN("M160 " + (r[0] + 12) + "h70", r[1], "th");
+    });
     var POSES = {
-      document: head(7) + armBase +
-        "<g class=\"prop\"><path class=\"f pl\" d=\"M272 148h76v104h-76z\"/><path class=\"f g\" d=\"M282 162h34v9h-34z\"/><path class=\"f\" d=\"M282 184h56M282 196h56M282 208h56M282 220h36\"/><path class=\"f pen\" d=\"M252 240L271 213\"/></g>",
-      build: head(2) + armBase +
-        "<g class=\"prop\"><path class=\"f pl\" d=\"M252 243l16-84h80l-12 84z\"/><path class=\"f\" d=\"M276 190l11 8-11 8M294 208h16\"/><path class=\"f g\" d=\"M240 243h104v9H240z\"/></g>",
-      learn: head(14) + "<path class=\"f\" d=\"M140 214L180 248 238 242\"/><circle class=\"f pl\" cx=\"238\" cy=\"242\" r=\"6\"/>" +
-        "<g class=\"prop\"><path class=\"f pl\" d=\"M232 250c18-8 38-8 56-3v5h-56zM288 247c18-5 38-5 56 3v2h-56z\"/><path class=\"f\" d=\"M244 245c10-3 22-3 32 0M300 245c10-3 22-3 32 0\"/>" +
-        "<path class=\"f pl\" d=\"M358 252l3-20h18l3 20z\"/><path class=\"f\" d=\"M370 232v-26\"/><path class=\"f g\" d=\"M370 214c-17-2-21-16-19-24 12 0 19 10 19 24zM370 208c17-2 21-16 19-24-12 0-19 10-19 24z\"/></g>",
+      document: "<g class=\"prop\"><rect class=\"f pl\" x=\"110\" y=\"46\" width=\"200\" height=\"300\" rx=\"8\"/>" +
+        POP("<rect class=\"f g\" x=\"130\" y=\"66\" width=\"64\" height=\"14\" rx=\"3\"/><path class=\"f th\" d=\"M210 73h80\"/><path class=\"f tt\" d=\"M130 104h130\"/><path class=\"f\" d=\"M130 128h60\"/>", 0) +
+        docRows + POP("<rect class=\"f g\" x=\"130\" y=\"288\" width=\"160\" height=\"40\" rx=\"6\"/>", 2.8) + LN("M144 302h100", 2.9, "th") + LN("M144 314h60", 3.1, "th") +
+        "<g class=\"penw\"><path class=\"f pen\" d=\"M0 0L20 -28\"/></g></g>",
+      build: "<g class=\"prop\"><rect class=\"f pl\" x=\"50\" y=\"56\" width=\"140\" height=\"290\" rx=\"22\"/><path class=\"f\" d=\"M106 70h28\"/>" +
+        POP("<rect class=\"f g\" x=\"64\" y=\"88\" width=\"112\" height=\"22\" rx=\"6\"/>", 0.1) +
+        [[124, .4], [168, .8], [212, 1.2]].map(function (c) { return POP("<rect class=\"f pl\" x=\"64\" y=\"" + c[0] + "\" width=\"112\" height=\"36\" rx=\"8\"/><path class=\"f th\" d=\"M76 " + (c[0] + 13) + "h60M76 " + (c[0] + 25) + "h36\"/>", c[1]); }).join("") +
+        POP("<circle class=\"f g\" cx=\"158\" cy=\"314\" r=\"15\"/><path class=\"f\" d=\"M152 314h12M158 308v12\"/>", 1.6) +
+        "<rect class=\"f pl\" x=\"214\" y=\"98\" width=\"170\" height=\"190\" rx=\"10\"/><path class=\"f\" d=\"M214 122h170\"/><circle class=\"gdot\" cx=\"228\" cy=\"110\" r=\"4\"/><circle class=\"f\" cx=\"242\" cy=\"110\" r=\"3\"/><circle class=\"f\" cx=\"255\" cy=\"110\" r=\"3\"/>" +
+        LN("M230 142l8 6-8 6M248 154h30", .2, "pen") + LN("M230 178h90", .8) + LN("M246 198h70", 1.2) + LN("M246 218h96", 1.6) + LN("M230 238h54", 2) + LN("M230 258h80", 2.4) +
+        POP("<rect class=\"cur\" x=\"318\" y=\"248\" width=\"8\" height=\"16\"/>", 2.9) + "</g>",
+      learn: "<g class=\"prop\">" +
+        [[70, .1], [182, .8], [294, 1.5]].map(function (t) { return POP("<rect class=\"f pl\" x=\"" + t[0] + "\" y=\"50\" width=\"56\" height=\"56\" rx=\"12\"/>", t[1]); }).join("") +
+        POP("<circle class=\"f\" cx=\"95\" cy=\"76\" r=\"10\"/><path class=\"f\" d=\"M102 83l11 11\"/>", .2) +
+        POP("<path class=\"f g\" d=\"M200 94l3-12 17-17 9 9-17 17z\"/><path class=\"f\" d=\"M217 68l9 9\"/>", .9) +
+        POP("<path class=\"f pen\" d=\"M308 78l10 10 18-20\"/>", 1.6) +
+        LN("M132 78h40m-6-5l6 5-6 5", .5, "th") + LN("M244 78h40m-6-5l6 5-6 5", 1.2, "th") +
+        "<path class=\"f pl\" d=\"M60 330C110 312 170 314 210 336V372C170 352 110 350 60 366z\"/><path class=\"f pl\" d=\"M360 330C310 312 250 314 210 336V372C250 352 310 350 360 366z\"/>" +
+        "<path class=\"f th\" d=\"M80 346c34-8 68-6 108 10M80 358c34-8 68-6 108 10M340 346c-34-8-68-6-108 10M340 358c-34-8-68-6-108 10\"/>" +
+        LN("M210 336C210 300 206 250 210 200", 1.9, "stem") +
+        "<g class=\"leaf leaf--l\" style=\"--d:3s\"><path class=\"f g\" d=\"M208 280c-30-4-44-24-40-44 24 2 40 18 40 44z\"/></g>" +
+        "<g class=\"leaf leaf--r\" style=\"--d:3.3s\"><path class=\"f g\" d=\"M211 246c30-4 44-24 40-44-24 2-40 18-40 44z\"/></g>" +
+        "<g class=\"leaf leaf--t\" style=\"--d:3.6s\"><path class=\"f g\" d=\"M210 204c-12-8-14-22-8-34 12 6 16 20 8 34z\"/></g></g>",
     };
-    var CAPS = { document: "Document: writing it down.", build: "Build: typing the app.", learn: "Learn: reading, then growing." };
+    var CAPS = { document: "Document: a procedure, written step by step.", build: "Build: an app taking shape.", learn: "Learn: understand, write, check, then grow." };
     var svgS = "<svg class=\"doer__svg\" viewBox=\"0 0 420 420\" aria-hidden=\"true\" focusable=\"false\">" +
-      "<rect class=\"bp-sheet\" x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\"/><rect x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\" fill=\"url(#bpm)\"/>" +
-      "<rect x=\"20\" y=\"380\" width=\"380\" height=\"14\" fill=\"url(#bph)\"/><path class=\"f\" d=\"M20 380H400\"/>" +
-      "<path class=\"f\" d=\"M84 304h78M122 304v60M96 378l26-14 26 14\"/>" +
-      "<path class=\"f body\" d=\"M110 298C104 262 116 228 132 204l28 8c-6 24-14 50-22 86z\"/>" +
-      "<path class=\"f\" d=\"M118 298l72 2-4 74h28\"/>" +
-      "<path class=\"f pl\" d=\"M200 252h205v10H200z\"/><path class=\"f\" d=\"M232 262v118M392 262v118\"/>";
+      "<rect class=\"bp-sheet\" x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\"/><rect x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\" fill=\"url(#bpm)\"/>";
     var keys = DO.rows.map(function (r) { return r.key; });
     keys.forEach(function (k) { svgS += "<g class=\"pose\" data-pose=\"" + k + "\">" + (POSES[k] || "") + "</g>"; });
     svgS += "<g class=\"doer__marks\"><path d=\"M14 40V14h26M406 380v26h-26\"/></g></svg>";

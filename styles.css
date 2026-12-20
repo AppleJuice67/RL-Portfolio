@@ -930,3 +930,39 @@ h1 > span.w{background:none;transition:none}
 @media (max-width:860px){.does__grid{grid-template-columns:1fr}.doer{position:static;order:-1;max-width:420px;margin:0 auto}.drow__inner{padding-left:20px}}
 @media (prefers-reduced-motion:reduce){.drow__panel,.doer__svg .pose,.drow__plus::before,.drow__plus::after{transition:none}.doer__svg .pose{transform:none}}
 .drow__btn{background:none;border:0;font:inherit}
+
+/* What I Do: scenes (document, build, learn) */
+.doer__svg .tt{stroke-width:5}
+.doer__svg .th{stroke:var(--muted);stroke-width:2.2}
+.doer__svg .gdot{fill:var(--sun);stroke:none}
+.doer__svg .cur{fill:var(--sun);stroke:none}
+.doer__svg .ln{stroke-dasharray:1 2}
+.doer__svg .pop,.doer__svg .leaf{transform-box:fill-box;transform-origin:center}
+.doer__svg .leaf--l{transform-origin:right bottom}
+.doer__svg .leaf--r{transform-origin:left bottom}
+.doer__svg .leaf--t{transform-origin:center bottom}
+.doer__svg .penw{transform:translate(242px,302px)}
+.doer__svg .pose.is-on .ln{animation:doDraw .5s linear var(--d,0s) both}
+.doer__svg .pose.is-on .ln.stem{animation-duration:1s}
+.doer__svg .pose.is-on .pop{animation:doPop .45s var(--ease) var(--d,0s) both}
+.doer__svg .pose.is-on .leaf{animation:doPop .6s var(--ease) var(--d,0s) both}
+.doer__svg .pose.is-on .penw{animation:doPen 3.6s linear both}
+.doer__svg .pose.is-on .cur{animation:doBlink 1.1s steps(1) 3.3s infinite}
+@keyframes doDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes doPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes doBlink{50%{opacity:0}}
+@keyframes doPen{
+0%{transform:translate(160px,158px);opacity:0}
+8%{transform:translate(160px,158px);opacity:1}
+11%{transform:translate(160px,158px)}
+25%{transform:translate(270px,158px)}
+28%{transform:translate(160px,192px)}
+41.7%{transform:translate(270px,192px)}
+44.4%{transform:translate(160px,226px)}
+58.3%{transform:translate(270px,226px)}
+61.1%{transform:translate(160px,260px)}
+75%{transform:translate(270px,260px)}
+80.6%{transform:translate(144px,302px)}
+94.4%{transform:translate(244px,302px)}
+100%{transform:translate(244px,302px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.doer__svg .pose.is-on .ln,.doer__svg .pose.is-on .pop,.doer__svg .pose.is-on .leaf,.doer__svg .pose.is-on .penw,.doer__svg .pose.is-on .cur{animation:none}.doer__svg .ln{stroke-dasharray:none}}
