@@ -78,7 +78,7 @@ window.SITE = {
       foundation studied, can use with reference
   */
   skills: {
-    title: "What I can do for a team.",
+    title: "What I write, and the tools I use.",
     levels: {
       work: "Used at work",
       projects: "Used in my projects",
@@ -144,14 +144,35 @@ window.SITE = {
     photoAlt: "Portrait of Rommel Laman, smiling, seated on a wide stone staircase",
   },
 
-  // What a technical writer does, in my own plain words. Shown right under the hero.
+  // What I Do. Three rows; the figure beside them changes pose with the open row. Facts only.
   does: {
-    title: "What a technical writer does.",
-    lede: "A technical writer makes things that are hard to follow easy to follow. This is how I work.",
-    steps: [
-      { verb: "Understand", line: "I ask questions until I understand the process or the product myself." },
-      { verb: "Write", line: "I turn it into short steps, tables and diagrams in plain language." },
-      { verb: "Check", line: "I read it the way someone new would, then fix what is unclear." },
+    title: "What I Do.",
+    lede: "Three things I spend my time on: writing it down, building to understand, and learning the craft.",
+    rows: [
+      { key: "document", verb: "Document", tag: "Procedures, guides and reports",
+        line: "I turn what people know into steps other people can follow.",
+        items: [
+          "Technical reports at Analog Devices",
+          "Documenting equipment issues, fixes and workarounds",
+          "Training interns on processes",
+          "User guides and quick-starts for my own apps",
+        ],
+        link: { text: "Read a writing sample", href: "#writing", needs: "writing" } },
+      { key: "build", verb: "Build", tag: "Apps, so I understand what I document",
+        line: "About five months of self-directed software development.",
+        items: [
+          "RL Notes, a notes app built with Flutter, Dart and Supabase",
+          "Cherry Water Management System",
+          "This portfolio, written in plain HTML, CSS and JavaScript",
+        ],
+        link: { text: "See the projects", href: "#work" } },
+      { key: "learn", verb: "Learn", tag: "What the job really involves",
+        line: "A technical writer makes things that are hard to follow easy to follow.",
+        items: [
+          "Understand: ask questions until I understand the process or product myself.",
+          "Write: turn it into short steps, tables and diagrams in plain language.",
+          "Check: read it the way someone new would, then fix what is unclear.",
+        ] },
     ],
   },
 

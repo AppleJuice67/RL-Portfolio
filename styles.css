@@ -886,3 +886,47 @@ h1 > span.w{background:none;transition:none}
 @media (prefers-reduced-motion:reduce){.does__item{transition:none}.does__item:hover{transform:none}}
 
 .does__item{padding-bottom:26px}
+
+/* What I Do: rows on the left, a line figure that changes pose on the right */
+.does__grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);margin-top:clamp(22px,4vh,40px);align-items:start}
+.drows{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.drow{border:1.5px solid var(--line);border-radius:16px;background:transparent;transition:background .4s var(--ease),border-color .3s}
+.drow:hover{border-color:var(--ink)}
+.drow.is-open{background:var(--paper);border-color:var(--ink)}
+.drow__btn{display:flex;align-items:center;gap:16px;width:100%;padding:18px 20px;text-align:left;color:inherit;cursor:pointer;min-height:44px}
+.drow__n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);font:700 .85rem var(--display);font-variant-numeric:tabular-nums;transition:background .3s,color .3s}
+.drow.is-open .drow__n{background:var(--sun);border-color:var(--sun);color:#1d2226}
+.drow__tx{flex:1;min-width:0;display:grid;gap:2px}
+.drow__verb{font:800 clamp(1.9rem,3.4vw,2.9rem)/1.02 var(--display);letter-spacing:-.03em;color:color-mix(in srgb,var(--ink) 55%,var(--ground));transition:color .3s}
+.drow:hover .drow__verb,.drow.is-open .drow__verb{color:var(--ink)}
+.drow__tag{color:var(--muted);font-size:.98rem}
+.drow__plus{flex:none;position:relative;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink)}
+.drow__plus::before,.drow__plus::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;background:var(--ink);transition:transform .4s var(--ease)}
+.drow__plus::after{transform:rotate(90deg)}
+.drow.is-open .drow__plus::after{transform:rotate(0)}
+.drow__panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .5s var(--ease),visibility 0s .5s}
+.drow.is-open .drow__panel{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .5s var(--ease),visibility 0s}
+.drow__inner{overflow:hidden;padding:0 20px 0 68px}
+.drow.is-open .drow__inner{padding-bottom:22px}
+.drow__line{color:var(--ink);font-size:1.05rem;line-height:1.55;max-width:36em;text-wrap:pretty}
+.drow__list{list-style:none;margin:14px 0 0;padding:0;display:grid}
+.drow__list li{padding:9px 0 9px 22px;border-top:1px solid var(--line);position:relative;font-size:.98rem;line-height:1.5}
+.drow__list li::before{content:"";position:absolute;left:2px;top:1.05em;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--sun)}
+.drow__link{display:inline-block;margin-top:14px}
+.doer{position:sticky;top:96px;margin:0}
+.doer__stage{border:1.5px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--paper)}
+.doer__svg{display:block;width:100%;height:auto}
+.doer__svg .f{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.doer__svg .pl{fill:var(--paper)}
+.doer__svg .g{fill:var(--sun-soft)}
+.doer__svg .body{fill:color-mix(in srgb,var(--blue) 16%,var(--paper))}
+.doer__svg .hair{fill:var(--ink)}
+.doer__svg .pen{stroke:var(--sun);stroke-width:4}
+.doer__marks path{fill:none;stroke:var(--sun);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.doer__svg .pose{opacity:0;transform:translateY(8px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.doer__svg .pose.is-on{opacity:1;transform:none}
+.doer__svg .doer__head{transition:transform .5s var(--ease)}
+.doer__cap{margin-top:12px;font:600 .95rem var(--display);color:var(--muted);text-align:center}
+@media (max-width:860px){.does__grid{grid-template-columns:1fr}.doer{position:static;order:-1;max-width:420px;margin:0 auto}.drow__inner{padding-left:20px}}
+@media (prefers-reduced-motion:reduce){.drow__panel,.doer__svg .pose,.drow__plus::before,.drow__plus::after{transition:none}.doer__svg .pose{transform:none}}
+.drow__btn{background:none;border:0;font:inherit}

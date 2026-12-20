@@ -85,18 +85,71 @@
     return box;
   }
 
-  /* What a technical writer does */
+  /* What I Do: three rows, and a line figure that changes pose with the open row */
   var DO = S.does;
   if (DO) {
     $("doesh").textContent = DO.title; $("doesLede").textContent = DO.lede;
-    var dl = $("does");
-    DO.steps.forEach(function (d, i) {
-      var li = el("li", "does__item");
-      li.appendChild(el("span", "does__n", String(i + 1)));
-      li.appendChild(el("h3", "does__verb", d.verb));
-      li.appendChild(el("p", "does__line", d.line));
-      dl.appendChild(li);
+    var head = function (rot) {
+      return "<g class=\"doer__head\" transform=\"rotate(" + rot + " 146 198)\"><path class=\"f\" d=\"M146 206v-14\"/><circle class=\"f pl\" cx=\"150\" cy=\"166\" r=\"24\"/>" +
+        "<path class=\"hair\" d=\"M127 162C124 138 152 128 170 142c7 6 7 15 3 21-12-10-28-12-46-1z\"/><path class=\"f\" d=\"M173 168q6 5 0 9\"/></g>";
+    };
+    var armBase = "<path class=\"f\" d=\"M140 214L178 246 250 238\"/><circle class=\"f pl\" cx=\"250\" cy=\"238\" r=\"6\"/>";
+    var POSES = {
+      document: head(7) + armBase +
+        "<g class=\"prop\"><path class=\"f pl\" d=\"M272 148h76v104h-76z\"/><path class=\"f g\" d=\"M282 162h34v9h-34z\"/><path class=\"f\" d=\"M282 184h56M282 196h56M282 208h56M282 220h36\"/><path class=\"f pen\" d=\"M252 240L271 213\"/></g>",
+      build: head(2) + armBase +
+        "<g class=\"prop\"><path class=\"f pl\" d=\"M252 243l16-84h80l-12 84z\"/><path class=\"f\" d=\"M276 190l11 8-11 8M294 208h16\"/><path class=\"f g\" d=\"M240 243h104v9H240z\"/></g>",
+      learn: head(14) + "<path class=\"f\" d=\"M140 214L180 248 238 242\"/><circle class=\"f pl\" cx=\"238\" cy=\"242\" r=\"6\"/>" +
+        "<g class=\"prop\"><path class=\"f pl\" d=\"M232 250c18-8 38-8 56-3v5h-56zM288 247c18-5 38-5 56 3v2h-56z\"/><path class=\"f\" d=\"M244 245c10-3 22-3 32 0M300 245c10-3 22-3 32 0\"/>" +
+        "<path class=\"f pl\" d=\"M358 252l3-20h18l3 20z\"/><path class=\"f\" d=\"M370 232v-26\"/><path class=\"f g\" d=\"M370 214c-17-2-21-16-19-24 12 0 19 10 19 24zM370 208c17-2 21-16 19-24-12 0-19 10-19 24z\"/></g>",
+    };
+    var CAPS = { document: "Document: writing it down.", build: "Build: typing the app.", learn: "Learn: reading, then growing." };
+    var svgS = "<svg class=\"doer__svg\" viewBox=\"0 0 420 420\" aria-hidden=\"true\" focusable=\"false\">" +
+      "<rect class=\"bp-sheet\" x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\"/><rect x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\" fill=\"url(#bpm)\"/>" +
+      "<rect x=\"20\" y=\"380\" width=\"380\" height=\"14\" fill=\"url(#bph)\"/><path class=\"f\" d=\"M20 380H400\"/>" +
+      "<path class=\"f\" d=\"M84 304h78M122 304v60M96 378l26-14 26 14\"/>" +
+      "<path class=\"f body\" d=\"M110 298C104 262 116 228 132 204l28 8c-6 24-14 50-22 86z\"/>" +
+      "<path class=\"f\" d=\"M118 298l72 2-4 74h28\"/>" +
+      "<path class=\"f pl\" d=\"M200 252h205v10H200z\"/><path class=\"f\" d=\"M232 262v118M392 262v118\"/>";
+    var keys = DO.rows.map(function (r) { return r.key; });
+    keys.forEach(function (k) { svgS += "<g class=\"pose\" data-pose=\"" + k + "\">" + (POSES[k] || "") + "</g>"; });
+    svgS += "<g class=\"doer__marks\"><path d=\"M14 40V14h26M406 380v26h-26\"/></g></svg>";
+    $("doerStage").innerHTML = svgS;
+    var poseEls = {}; $("doerStage").querySelectorAll(".pose").forEach(function (g) { poseEls[g.getAttribute("data-pose")] = g; });
+    var cap = $("doerCap"), openKey = keys[0], shownKey = null;
+    function setPose(k) {
+      if (k === shownKey) return; shownKey = k;
+      keys.forEach(function (x) { poseEls[x].classList.toggle("is-on", x === k); });
+      cap.textContent = CAPS[k] || "";
+    }
+    var dl = $("does"), rowEls = {};
+    function open(k) {
+      openKey = k;
+      keys.forEach(function (x) {
+        var on = x === k, r = rowEls[x];
+        r.li.classList.toggle("is-open", on); r.btn.setAttribute("aria-expanded", String(on)); r.panel.setAttribute("aria-hidden", String(!on));
+        r.panel.querySelectorAll("a").forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+      });
+      setPose(k);
+    }
+    DO.rows.forEach(function (d, i) {
+      var li = el("li", "drow"), btn = el("button", "drow__btn"); btn.type = "button"; btn.id = "drow-" + d.key;
+      btn.setAttribute("aria-controls", "drowp-" + d.key);
+      btn.appendChild(el("span", "drow__n", String(i + 1)));
+      var tx = el("span", "drow__tx"); tx.appendChild(el("span", "drow__verb", d.verb)); tx.appendChild(el("span", "drow__tag", d.tag)); btn.appendChild(tx);
+      var pl = el("span", "drow__plus"); pl.setAttribute("aria-hidden", "true"); btn.appendChild(pl);
+      var panel = el("div", "drow__panel"); panel.id = "drowp-" + d.key; panel.setAttribute("role", "region"); panel.setAttribute("aria-labelledby", btn.id);
+      var inner = el("div", "drow__inner"); inner.appendChild(el("p", "drow__line", d.line));
+      var ul = el("ul", "drow__list"); d.items.forEach(function (t) { ul.appendChild(el("li", "", t)); }); inner.appendChild(ul);
+      if (d.link) { var a = el("a", "wlink drow__link", d.link.text); a.href = d.link.href; if (d.link.needs) a.setAttribute("data-needs", d.link.needs); inner.appendChild(a); }
+      panel.appendChild(inner); li.appendChild(btn); li.appendChild(panel); dl.appendChild(li);
+      rowEls[d.key] = { li: li, btn: btn, panel: panel };
+      btn.addEventListener("click", function () { open(d.key); });
+      li.addEventListener("mouseenter", function () { setPose(d.key); });
     });
+    dl.addEventListener("mouseleave", function () { setPose(openKey); });
+    dl.addEventListener("focusin", function (e) { var li = e.target.closest(".drow"); if (li) keys.forEach(function (x) { if (rowEls[x].li === li) setPose(x); }); });
+    open(keys[0]);
   }
 
   /* Skills */
@@ -725,7 +778,7 @@
   (function () {
     var heads = document.querySelectorAll("h2");
     heads.forEach(function (h) { h.classList.add("dimh"); });
-    var blocks = document.querySelectorAll(".does__item, .does__head, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
+    var blocks = document.querySelectorAll(".drow, .doer, .does__head, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
     var targets = Array.prototype.slice.call(blocks).concat(Array.prototype.slice.call(heads));
     if (reduced || !("IntersectionObserver" in window)) { targets.forEach(function (t) { t.classList.add("in"); }); }
     else {
