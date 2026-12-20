@@ -36,11 +36,27 @@
     btn.setAttribute('aria-pressed', String(dark));
     btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   }
+  /* Switching theme: a circle of the new theme grows out of the button. Browsers without
+     view transitions get a short colour fade instead; reduced motion gets an instant switch. */
   btn.addEventListener('click', function () {
     var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch (e) {}
-    paintTheme();
+    function apply() {
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      paintTheme();
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+    var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty('--tx', x + 'px'); root.style.setProperty('--ty', y + 'px'); root.style.setProperty('--tr', far + 'px');
+    if (document.startViewTransition) {
+      root.classList.add('is-themeswap');
+      var vt = document.startViewTransition(apply);
+      vt.finished.then(function () { root.classList.remove('is-themeswap'); }, function () { root.classList.remove('is-themeswap'); });
+    } else {
+      root.classList.add('is-themefade'); apply();
+      setTimeout(function () { root.classList.remove('is-themefade'); }, 500);
+    }
   });
   paintTheme();
 
