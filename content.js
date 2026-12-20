@@ -26,9 +26,9 @@ window.SITE = {
     email: "rmmllaman@gmail.com",
     github: "https://github.com/AppleJuice67",
     linkedin: "https://www.linkedin.com/in/rommel-laman-5268a531a/",
-    // Messaging apps. Add your number with the country code, for example "+63 900 000 0000". Empty means the card stays hidden.
-    whatsapp: "",
-    viber: "",
+    // Messaging apps. whatsapp can be a wa.me link or a number; viber is a number with the country code. Empty means the card stays hidden.
+    whatsapp: "https://wa.me/qr/UUPHSG7N4RM3L1", // a WhatsApp chat link (from your QR code), so your number is not printed on the page
+    viber: "+63 993 310 7280",
     // Shown in the contact card at the bottom of the page.
     availability: "Available now for technical writing work",
     // What you are looking for. Shown in the contact card. Change a value when your situation changes.

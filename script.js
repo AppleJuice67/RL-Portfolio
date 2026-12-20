@@ -544,9 +544,9 @@
   var stack = el("ul", "chat__stack");
   function digits(n) { return String(n || "").replace(/\D/g, ""); }
   var urls = { email: c.email && "mailto:" + c.email, linkedin: c.linkedin, github: c.github,
-    whatsapp: digits(c.whatsapp) && "https://wa.me/" + digits(c.whatsapp),
+    whatsapp: /^https?:/.test(c.whatsapp || "") ? c.whatsapp : (digits(c.whatsapp) && "https://wa.me/" + digits(c.whatsapp)),
     viber: digits(c.viber) && "viber://chat?number=%2B" + digits(c.viber) };
-  var shown = { email: c.email, linkedin: c.linkedin && c.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), github: c.github && c.github.replace(/^https?:\/\//, ""), whatsapp: c.whatsapp, viber: c.viber };
+  var shown = { email: c.email, linkedin: c.linkedin && c.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), github: c.github && c.github.replace(/^https?:\/\//, ""), whatsapp: /^https?:/.test(c.whatsapp || "") ? "Message me on WhatsApp" : c.whatsapp, viber: c.viber };
   (c.steps || []).forEach(function (st) {
     var u = urls[st.via]; if (!u) return; /* no link yet, so the card is skipped */
     var li = el("li"), a = el("a", "chat__card chat__card--" + st.via); a.href = u;
