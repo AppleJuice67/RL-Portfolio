@@ -62,11 +62,11 @@ window.SITE = {
 
   // The five moments of the hero drawing: I explore. I learn. I build. I document. I grow.
   moments: [
-    { verb: "Explore", time: "08:12", line: "I follow my curiosity across hardware, software, IT support and writing." },
-    { verb: "Learn", time: "10:40", line: "I learn by doing, then write down what I learned so it sticks." },
-    { verb: "Build", time: "13:05", line: "I build small, working things: Cherry Water, RL Notes, and this site." },
-    { verb: "Document", time: "15:30", line: "I turn what I know into steps other people can follow." },
-    { verb: "Grow", time: "18:10", line: "Each chapter adds a skill I can use in the next one." },
+    { verb: "Explore", time: "08:12", line: "I follow my curiosity across hardware, software, IT support and writing.", do: "Ask what it is for and who uses it.", check: "Write down what I do not understand yet.", out: "A list of open questions." },
+    { verb: "Learn", time: "10:40", line: "I learn by doing, then write down what I learned so it sticks.", do: "Read it, try it myself, take notes.", check: "Explain it back in my own words.", out: "Clear notes I can reuse." },
+    { verb: "Build", time: "13:05", line: "I build small, working things: Cherry Water, RL Notes, and this site.", do: "Make a small version that works.", check: "Run it the way a new user would.", out: "Something working, and its rough edges." },
+    { verb: "Document", time: "15:30", line: "I turn what I know into steps other people can follow.", do: "Turn it into numbered steps in plain language.", check: "Follow the steps exactly as written.", out: "A procedure someone else can use." },
+    { verb: "Grow", time: "18:10", line: "Each chapter adds a skill I can use in the next one.", do: "Review what worked and what did not.", check: "Note what I would do differently.", out: "A skill for the next task." },
   ],
   defaultMoment: 3,
 

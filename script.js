@@ -681,6 +681,14 @@
     $('noteTime').textContent = S.moments[i].time;
     $('noteVerb').textContent = words(i);
     $('noteLine').textContent = S.moments[i].line;
+    stations.forEach(function (s, k) { s.classList.toggle('done', k < i); });
+    callouts.forEach(function (s, k) { s.classList.toggle('done', k < i); });
+    var m = S.moments[i], fc = $('facts');
+    if (fc && m.do) {
+      fc.innerHTML = '';
+      [['Do', m.do], ['Check', m.check], ['Output', m.out]].forEach(function (r) { var d = el('div'); d.appendChild(el('dt', '', r[0])); d.appendChild(el('dd', '', r[1])); fc.appendChild(d); });
+      fc.classList.remove('is-in'); void fc.offsetWidth; fc.classList.add('is-in');
+    }
   }
   function goTo(i, instant) {
     current = i;
@@ -698,6 +706,31 @@
     })(t0);
   }
 
+  var howEl = $('how'), pinEl = howEl.querySelector('.how__pin'), inputs = [], PIN_TOP = 64, scrollTick = 0;
+  var mins = S.moments.map(function (m) { var p = m.time.split(':'); return +p[0] * 60 + +p[1]; });
+  function fmt(t) { t = Math.round(t); var h = Math.floor(t / 60), mm = t % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
+  function usePin() { return !reduced && window.innerWidth >= 900 && window.innerHeight >= 640; }
+  function span() { return Math.max(1, howEl.offsetHeight - pinEl.offsetHeight); }
+  function onScroll() {
+    scrollTick = 0;
+    var r = howEl.getBoundingClientRect(), p = Math.max(0, Math.min(1, (PIN_TOP - r.top) / span()));
+    var x = p * 4, seg = Math.min(3, Math.floor(x)), f = x - seg, pos = STATIONS[seg] + (STATIONS[seg + 1] - STATIONS[seg]) * f;
+    var i = Math.min(4, Math.round(x));
+    shown = pos; drawBeam(pos); $('pf').setAttribute('d', 'M' + STATIONS[0] + ' -52H' + pos);
+    if (i !== current) { current = i; paintMoment(i); inputs.forEach(function (n, k) { n.checked = k === i; }); }
+    $('noteTime').textContent = fmt(mins[seg] + (mins[seg + 1] - mins[seg]) * f);
+  }
+  function toMoment(i) {
+    var top = window.scrollY + howEl.getBoundingClientRect().top - PIN_TOP + (i / 4) * span() + 1;
+    window.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+  }
+  function applyMode() {
+    var on = usePin(); howEl.classList.toggle('is-scroll', on);
+    if (on) onScroll(); else { $('pf').setAttribute('d', 'M' + STATIONS[0] + ' -52H' + STATIONS[current]); goTo(current, true); }
+  }
+  window.addEventListener('scroll', function () { if (howEl.classList.contains('is-scroll') && !scrollTick) scrollTick = requestAnimationFrame(onScroll); }, { passive: true });
+  window.addEventListener('resize', applyMode);
+
   S.moments.forEach(function (m, i) {
     var label = el('label', 'hr');
     label.style.left = (STATIONS[i] / 12) + '%';
@@ -705,7 +738,8 @@
     input.type = 'radio'; input.name = 'moment'; input.value = i;
     input.setAttribute('aria-label', m.time + ', ' + m.verb);
     input.checked = i === current;
-    input.addEventListener('change', function () { goTo(i); });
+    inputs.push(input);
+    input.addEventListener('change', function () { if (howEl.classList.contains('is-scroll')) toMoment(i); else goTo(i); });
     label.appendChild(input);
     label.appendChild(el('span', 'hr__t', m.time));
     label.appendChild(el('span', 'hr__v', m.verb));
@@ -714,10 +748,11 @@
 
   /* One authored moment: the marker sweeps from the first object to the resting moment once. */
   paintMoment(current);
-  if (reduced) { drawBeam(STATIONS[current]); }
+  if (usePin()) { current = 0; inputs.forEach(function (n, k) { n.checked = k === 0; }); paintMoment(0); applyMode(); }
+  else if (reduced) { drawBeam(STATIONS[current]); applyMode(); }
   else {
     drawBeam(STATIONS[0]); shown = STATIONS[0];
-    setTimeout(function () { goTo(current); }, 350);
+    setTimeout(function () { goTo(current); $('pf').setAttribute('d', 'M' + STATIONS[0] + ' -52H' + STATIONS[current]); }, 350);
   }
 
   /* Blueprint ambience: a grid that drifts with the scroll, a spotlight that follows the pointer,
