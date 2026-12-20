@@ -44,15 +44,28 @@
 
 <main id="main">
   <section class="hero" id="top" aria-labelledby="h1">
-    <h1 id="h1">I write procedures, guides and reports <span>that people can follow.</span></h1>
-
-    <div class="hero__row">
-      <div class="hero__text">
+    <div class="hero__grid">
+      <div class="hero__copy">
+        <h1 id="h1">I write procedures, guides and reports <span>that people can follow.</span></h1>
         <p class="intro" id="intro">I'm Rommel, a Computer Engineering graduate and Technical Writer with an interest in technology, software development, documentation, and continuous learning.</p>
         <p class="actions" id="actions">
           <a class="btn btn--main" href="#contact">Get in touch<span class="sr"> (available now)</span><span class="btn__dot" aria-hidden="true"></span></a>
           <a class="btn" id="heroWriting" href="#writing" hidden>Read a writing sample</a>
         </p>
+      </div>
+      <div class="hero__doc-wrap" id="heroDoc" hidden></div>
+    </div>
+  </section>
+
+  <section class="proof" aria-label="See the work">
+    <ul class="proof__list" id="proof"></ul>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="howh">
+    <div class="hero__row">
+      <div class="how__head">
+        <h2 id="howh">How I <span>work.</span></h2>
+        <p class="how__lede">Five moments of a working day. Pick one to see what it looks like.</p>
       </div>
       <aside class="note" aria-live="polite">
         <p class="note__time" id="noteTime">15:30</p>
@@ -103,9 +116,6 @@
     </figure>
   </section>
 
-  <section class="proof" aria-label="See the work">
-    <ul class="proof__list" id="proof"></ul>
-  </section>
 
   <section class="skills" id="skills" aria-labelledby="sh">
     <h2 id="sh"></h2>

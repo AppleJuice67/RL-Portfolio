@@ -311,7 +311,7 @@
     var next = el("button", "viewer__btn viewer__btn--next"); next.type = "button"; next.setAttribute("aria-label", "Next page");
     var lab = el("p", "viewer__label"); lab.setAttribute("aria-live", "polite");
     ctrl.appendChild(prev); ctrl.appendChild(lab); ctrl.appendChild(next);
-    viewer.appendChild(stage); viewer.appendChild(ctrl); viewer.tabIndex = 0;
+    viewer.appendChild(ctrl); viewer.appendChild(stage); viewer.tabIndex = 0;
     viewer.setAttribute("aria-label", "Document pages. Use the left and right arrow keys to turn pages.");
     pane.appendChild(viewer);
     var pages = [], curPage = 0;
@@ -382,15 +382,38 @@
       viewer.classList.toggle("viewer--flow", flow);
       show(keep, 0);
     }
-    prev.addEventListener("click", function () { show(curPage - 1, -1); });
-    next.addEventListener("click", function () { show(curPage + 1, 1); });
+    function inView() {
+      var r = viewer.getBoundingClientRect();
+      if (r.top < 70) window.scrollTo({ top: window.scrollY + r.top - 84, behavior: calm ? "auto" : "smooth" });
+    }
+    prev.addEventListener("click", function () { show(curPage - 1, -1); inView(); });
+    next.addEventListener("click", function () { show(curPage + 1, 1); inView(); });
     viewer.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { e.preventDefault(); show(curPage + 1, 1); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); show(curPage - 1, -1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); show(curPage + 1, 1); inView(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); show(curPage - 1, -1); inView(); }
     });
     var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(paginate, 160); });
     paginate();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(paginate);
+
+    /* Hero: a small preview of the sample procedure, linking to the full document */
+    var hd = $("heroDoc");
+    if (hd) {
+      var steps = (it.blocks.filter(function (x) { return x.t === "ol"; })[0] || { items: [] }).items.slice(0, 4);
+      var card = el("a", "hdoc sheet"); card.href = "#writing"; card.setAttribute("aria-label", "Read the writing sample: " + it.title);
+      var hh = el("div", "hdoc__head"), hl = el("span", "sheet__co"), hg = el("span", "sheet__logo"); hg.setAttribute("aria-hidden", "true");
+      hl.appendChild(hg); hl.appendChild(document.createTextNode(ctl ? ctl.company : "")); hh.appendChild(hl);
+      hh.appendChild(el("span", "sheet__code", ctl ? ctl.code : "")); card.appendChild(hh);
+      card.appendChild(el("p", "hdoc__title", it.title));
+      card.appendChild(el("p", "hdoc__sub", "5. Procedure"));
+      var hol = el("ol", "hdoc__steps");
+      steps.forEach(function (t) { hol.appendChild(el("li", "", t)); });
+      card.appendChild(hol);
+      var hcta = el("span", "hdoc__cta", "Read the sample"); card.appendChild(hcta);
+      hd.appendChild(card);
+      hd.appendChild(el("p", "hdoc__cap", "A sample procedure I wrote. It is a fictional example."));
+      hd.hidden = false;
+    }
     var sp = $("showsPane");
     sp.appendChild(el("h3", "doc__title", "What this sample shows"));
     var dl = el("dl", "shows__list");
@@ -666,6 +689,7 @@
       ss = reduced ? sy : ss + (sy - ss) * 0.12;
       var moving = Math.abs(sy - ss) > 0.4;
       if (!moving) ss = sy;
+      amb.style.opacity = ss < vh * 0.55 ? "0" : "";
       var gy = reduced ? 0 : -((ss * 0.25) % 120);
       grid.style.transform = spot.style.transform = "translate3d(0," + gy + "px,0)";
       if (canHover) { spot.style.setProperty("--mx", mx + "px"); spot.style.setProperty("--my", (my + 120 - gy) + "px"); }
