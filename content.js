@@ -78,7 +78,7 @@ window.SITE = {
       foundation studied, can use with reference
   */
   skills: {
-    title: "What I write, and the tools I use.",
+    title: "From a rough note to clear steps.",
     levels: {
       work: "Used at work",
       projects: "Used in my projects",

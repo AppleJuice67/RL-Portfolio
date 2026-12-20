@@ -193,35 +193,7 @@
   var K = S.skills;
   $("sh").textContent = K.title;
   function dot(level) { return el("span", "lv lv--" + level); }
-  var writes = $("writes"), G = K.writingGroups || {};
-  ["work", "projects", "foundation"].forEach(function (lv) {
-    var items = K.writing.filter(function (w) { return w.level === lv; });
-    if (!items.length) return;
-    var grp = el("section", "wgroup wgroup--" + lv), head = el("h4", "wgroup__title");
-    head.appendChild(dot(lv)); head.appendChild(document.createTextNode(" " + G[lv].title));
-    if (G[lv].sub) head.appendChild(el("span", "wgroup__sub", G[lv].sub));
-    grp.appendChild(head);
-    var ul = el("ul", "ruled");
-    items.forEach(function (w) {
-      var li = el("li", "ruled__row"); li.appendChild(el("span", "ruled__name", w.name));
-      if (w.links) {
-        var sub = el("span", "ruled__links");
-        w.links.forEach(function (l) {
-          if (l.gated && !guideOk(l.gated)) return;
-          var a = el("a", "wlink", l.text); a.href = l.href || (l.section ? "#" + l.section : "#work");
-          if (l.section) a.setAttribute("data-needs", l.section);
-          if (l.project) a.addEventListener("click", function (e) {
-            var k = S.work.findIndex(function (p) { return p.name === l.project; }); if (k < 0) return;
-            e.preventDefault(); showProject(k, true, true); $("work").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-          });
-          sub.appendChild(a);
-        });
-        li.appendChild(sub);
-      }
-      ul.appendChild(li);
-    });
-    grp.appendChild(ul); writes.appendChild(grp);
-  });
+  /* "What I write" list removed from the page; its data (skills.writing) stays in content.js. */
   document.querySelectorAll("[data-needs=writing]").forEach(function (a) { a.classList.add("is-off"); a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; });
   /* Tools: simple drawn icons, one tile each. These are original glyphs, not brand logos. */
   var ICONS = {
