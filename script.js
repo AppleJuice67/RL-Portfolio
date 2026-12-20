@@ -592,7 +592,7 @@
     window.addEventListener("scroll", spy, { passive: true }); window.addEventListener("resize", spy); spy();
   })();
 
-  /* Micro-animations: hero word wall, word-by-word headings, staggered cards, floating menu.
+  /* Micro-animations: step rail, word-by-word headings, staggered cards, floating menu.
      Everything is decoration over content that is already in the page. */
   (function () {
     var root = document.documentElement;
@@ -620,29 +620,29 @@
       requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add("hero-in"); }); });
     }
 
-    /* Word wall behind the hero: pale words, each line drifting its own way as you scroll */
-    var lines = (S.wall && S.wall.length) ? S.wall : null;
-    var rows = [];
-    if (hero && lines) {
-      var wall = el("div", "wall"); wall.setAttribute("aria-hidden", "true");
-      lines.forEach(function (t, i) {
-        var row = el("div", "wall__row"), inner = el("div", "wall__in");
-        var txt = (t + "  ·  "); inner.textContent = txt + txt + txt + txt + txt + txt;
-        row.appendChild(inner); wall.appendChild(row);
-        rows.push({ node: inner, dir: i % 2 ? 1 : -1, speed: 0.12 + (i % 3) * 0.07, base: (i % 2 ? -1 : 0) * 600 - i * 140 });
+    /* Step rail: the page read as a procedure. Each section is a step that gets ticked off as you reach it. */
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll("#nav a"));
+      var steps = links.map(function (a) { return { a: a, sec: document.querySelector(a.getAttribute("href")) }; }).filter(function (x) { return x.sec; });
+      if (!steps.length) return;
+      var rail = el("div", "steps"); rail.setAttribute("aria-hidden", "true");
+      var line = el("span", "steps__line"), fill = el("span", "steps__fill"); line.appendChild(fill); rail.appendChild(line);
+      var dots = steps.map(function (st, i) {
+        var d = el("a", "step"); d.href = st.a.getAttribute("href"); d.tabIndex = -1;
+        d.appendChild(el("span", "step__n", String(i + 1)));
+        d.appendChild(el("span", "step__l", st.a.textContent));
+        rail.appendChild(d); return d;
       });
-      hero.insertBefore(wall, hero.firstChild);
-      var ticking = false;
-      var paintWall = function () {
-        ticking = false;
-        var y = window.scrollY;
-        if (y > window.innerHeight * 1.6) return;
-        rows.forEach(function (r) { r.node.style.transform = "translate3d(" + (r.base + r.dir * y * r.speed * 3).toFixed(1) + "px,0,0)"; });
-      };
-      paintWall();
-      if (!reduced) window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(paintWall); } }, { passive: true });
-    }
-
+      document.body.appendChild(rail);
+      function paint() {
+        var y = window.scrollY + window.innerHeight * 0.4, cur = -1;
+        steps.forEach(function (st, i) { if (!st.sec.hidden && st.sec.offsetHeight && st.sec.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+        dots.forEach(function (d, i) { d.classList.toggle("is-done", i < cur); d.classList.toggle("is-now", i === cur); });
+        fill.style.transform = "scaleY(" + (cur < 0 ? 0 : (steps.length > 1 ? cur / (steps.length - 1) : 1)).toFixed(3) + ")";
+        rail.classList.toggle("on", window.scrollY > window.innerHeight * 0.5);
+      }
+      window.addEventListener("scroll", paint, { passive: true }); window.addEventListener("resize", paint); paint();
+    })();
     /* Header: becomes a floating pill once you scroll */
     var top = document.querySelector("header.top");
     function head() { top.classList.toggle("scrolled", window.scrollY > 24); }
