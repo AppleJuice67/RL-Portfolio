@@ -1052,3 +1052,24 @@ h1 > span.w{background:none;transition:none}
 @media (prefers-reduced-motion:reduce){.rl{animation:none}.howw__tab:hover{transform:none}}
 
 .foot__top{display:inline-block;padding:12px 4px;min-height:44px}
+
+/* How I write and the demo: everything visible, no clicking */
+.howw__list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:clamp(22px,3.5vh,36px);max-width:960px}
+.rule__name{font:700 1.25rem var(--display);letter-spacing:-.01em;margin:0 0 10px}
+.rule__pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rule .rl__why{margin-top:10px}
+@media (max-width:700px){.rule__pair{grid-template-columns:1fr}}
+.rl{animation:none}
+.demo__stage{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.demo__col{padding:16px 18px;border-radius:12px}
+.demo__col--raw{border:1.5px dashed var(--muted)}
+.demo__col--clear{border:2px solid var(--ink)}
+.demo__col .rl__lab{margin:0 0 8px}
+.demo__col--clear .rl__lab{color:var(--blue)}
+.demo__raw{opacity:1!important;transform:none!important;margin:0;font:.9rem/1.5 ui-monospace,Consolas,monospace;font-style:normal}
+.demo__steps{position:static!important;pointer-events:auto!important;margin:0;padding-left:0}
+.demo__steps li{opacity:1!important;transform:none!important}
+.demo__stage{min-height:0!important}
+@media (max-width:760px){.demo__stage{grid-template-columns:1fr}}
+.skills__top{max-width:1000px}
+.rl__steps{list-style:decimal}

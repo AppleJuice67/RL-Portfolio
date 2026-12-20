@@ -193,32 +193,20 @@
   var K = S.skills;
   $("sh").textContent = K.title;
   function dot(level) { return el("span", "lv lv--" + level); }
-  /* How I write: five habits, each with a before and after */
+  /* How I write: five habits, each with a before and after, all visible (just scroll) */
   var RU = S.rules;
   if (RU && $("hwh")) {
-    var hwh = $("hwh"); hwh.innerHTML = "How I <span>write.</span>"; $("hwLede").textContent = RU.lede;
-    var tabs = $("hwTabs"), panel = $("hwPanel"), tabEls = [], cur = 0;
-    function showRule(i, focus) {
-      cur = i; var r = RU.items[i];
-      tabEls.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
-      panel.setAttribute("aria-labelledby", "hwt" + i); panel.innerHTML = "";
-      var b = el("div", "rl rl--before"); b.appendChild(el("p", "rl__lab", "Before")); b.appendChild(el("p", "rl__txt", r.before));
-      var a = el("div", "rl rl--after"); a.appendChild(el("p", "rl__lab", "After"));
-      if (Array.isArray(r.after)) { var ol = el("ol", "rl__steps"); r.after.forEach(function (t) { ol.appendChild(el("li", "", t)); }); a.appendChild(ol); }
-      else a.appendChild(el("p", "rl__txt", r.after));
-      panel.appendChild(b); panel.appendChild(a); panel.appendChild(el("p", "rl__why", r.why));
-      if (focus) tabEls[i].focus();
-    }
-    RU.items.forEach(function (r, i) {
-      var t = el("button", "howw__tab", r.name); t.type = "button"; t.setAttribute("role", "tab"); t.id = "hwt" + i;
-      t.addEventListener("click", function () { showRule(i); });
-      t.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowRight") { e.preventDefault(); showRule((cur + 1) % RU.items.length, true); }
-        else if (e.key === "ArrowLeft") { e.preventDefault(); showRule((cur + RU.items.length - 1) % RU.items.length, true); }
-      });
-      tabs.appendChild(t); tabEls.push(t);
+    $("hwh").innerHTML = "How I <span>write.</span>"; $("hwLede").textContent = RU.lede;
+    var hwl = $("hwList");
+    RU.items.forEach(function (r) {
+      var li = el("li", "rule"); li.appendChild(el("h3", "rule__name", r.name));
+      var pair = el("div", "rule__pair");
+      var bf = el("div", "rl rl--before"); bf.appendChild(el("p", "rl__lab", "Before")); bf.appendChild(el("p", "rl__txt", r.before));
+      var af = el("div", "rl rl--after"); af.appendChild(el("p", "rl__lab", "After"));
+      if (Array.isArray(r.after)) { var ol = el("ol", "rl__steps"); r.after.forEach(function (t) { ol.appendChild(el("li", "", t)); }); af.appendChild(ol); }
+      else af.appendChild(el("p", "rl__txt", r.after));
+      pair.appendChild(bf); pair.appendChild(af); li.appendChild(pair); li.appendChild(el("p", "rl__why", r.why)); hwl.appendChild(li);
     });
-    showRule(0);
   }
 
   /* "What I write" list removed from the page; its data (skills.writing) stays in content.js. */
@@ -297,22 +285,11 @@
   demo.appendChild(el("h3", "", D.title));
   demo.appendChild(el("p", "demo__hint", D.hint));
   var stage = el("div", "demo__stage");
-  var raw = el("p", "demo__raw", D.before);
-  var ol = el("ol", "demo__steps");
+  var rawBox = el("div", "demo__col demo__col--raw"); rawBox.appendChild(el("p", "rl__lab", "Before")); var raw = el("p", "demo__raw", D.before); rawBox.appendChild(raw);
+  var clearBox = el("div", "demo__col demo__col--clear"); clearBox.appendChild(el("p", "rl__lab", "After")); var ol = el("ol", "demo__steps"); clearBox.appendChild(ol);
   D.steps.forEach(function (t, i) { var li = el("li", "", t); li.style.transitionDelay = (i * 70) + "ms"; ol.appendChild(li); });
-  stage.appendChild(raw); stage.appendChild(ol); demo.appendChild(stage);
-  var tg = el("button", "btn btn--main demo__btn", "Turn it into steps");
-  tg.type = "button"; tg.setAttribute("aria-pressed", "false");
-  tg.addEventListener("click", function () {
-    var on = tg.getAttribute("aria-pressed") !== "true";
-    tg.setAttribute("aria-pressed", String(on));
-    tg.textContent = on ? "Show the rough note" : "Turn it into steps";
-    demo.classList.toggle("is-clear", on);
-  });
-  demo.appendChild(tg);
-  function fitDemo() { stage.style.minHeight = Math.max(raw.offsetHeight, ol.scrollHeight) + 4 + "px"; }
-  fitDemo(); addEventListener("resize", fitDemo);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDemo);
+  stage.appendChild(rawBox); stage.appendChild(clearBox); demo.appendChild(stage);
+  demo.classList.add("is-both");
 
   /* A small top-to-bottom decision flowchart drawn as SVG from data. */
   function svgEl(name, attrs, text) {
@@ -833,7 +810,7 @@
   (function () {
     var heads = document.querySelectorAll("h2");
     heads.forEach(function (h) { h.classList.add("dimh"); });
-    var blocks = document.querySelectorAll(".drow, .doer, .does__head, .skills__top > *, .howw__tabs, .howw__panel, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
+    var blocks = document.querySelectorAll(".drow, .doer, .does__head, .skills__top > *, .rule, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
     var targets = Array.prototype.slice.call(blocks).concat(Array.prototype.slice.call(heads));
     if (reduced || !("IntersectionObserver" in window)) { targets.forEach(function (t) { t.classList.add("in"); }); }
     else {
