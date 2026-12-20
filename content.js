@@ -136,7 +136,7 @@ window.SITE = {
     statement: "I find out how things work, then write it down so others can use it.",
     paragraphs: [
       "I\u2019m a Computer Engineering graduate from the Technological University of the Philippines, Manila (Class of 2025). Engineering taught me how systems work. I enjoy understanding a problem, solving it, and organizing what I learn.",
-      "Each step since then has added something I use in technical writing. An IT helpdesk internship showed me where users get stuck. At Analog Devices I worked with equipment in an industrial setting, prepared technical reports, fixed and documented equipment issues, and trained interns. Then I spent about five months building software projects of my own, which gave me a developer\u2019s view of the products I will be writing about.",
+      "Each step since then has added something I use in technical writing. An IT helpdesk internship showed me where users get stuck. At Analog Devices I worked with equipment in an industrial setting, prepared technical reports, fixed and documented equipment issues, and trained interns. Then I built software projects of my own, which gave me a developer\u2019s view of the products I will be writing about.",
       "Technical writing is my current direction. It lets me use both sides of my background: understanding how things work, and explaining them clearly.",
     ],
     motto: "A curious mind, a versatile skill set, and a builder\u2019s mindset.",
@@ -153,6 +153,19 @@ window.SITE = {
     result: "You see the sign-in page with a new password saved.",
     cta: "See how I work", href: "#how",
     caption: "A made-up example, marked up to show the parts.",
+  },
+
+  // How I write: five rules, each with a before and after. General examples.
+  rules: {
+    title: "How I write.",
+    lede: "Five habits I check every document against.",
+    items: [
+      { name: "Plain words", before: "Utilise the interface to initiate the process.", after: "Select Start.", why: "Short, common words are faster to read and easier to translate." },
+      { name: "One action per step", before: "Open the settings menu, go to the network tab, enter the password and save it.", after: ["Open the settings menu.", "Select the Network tab.", "Enter the password.", "Select Save."], why: "A reader can do one thing, look back, and find their place." },
+      { name: "Active voice", before: "The form must be submitted by the manager.", after: "The manager submits the form.", why: "It says who does the work." },
+      { name: "One term for one thing", before: "Select Save. If the changes are not stored, check the Submit button.", after: "Select Save. If the changes are not saved, select Save again.", why: "Two names make a reader wonder if there are two things." },
+      { name: "Say what happens next", before: "Select Send.", after: "Select Send. A confirmation message appears on the screen.", why: "It tells the reader the step worked." },
+    ],
   },
 
   // What I Do. Three rows; the figure beside them changes pose with the open row. Facts only.
@@ -336,10 +349,10 @@ window.SITE = {
       id: "dev",
       kind: "self-study",
       status: "done",
-      when: "About five months",
+      when: "Self-study",
       title: "Building software projects",
       org: "Self-directed",
-      body: "I spent about five months building my own apps, including RL Notes and Cherry Water. It taught me how software products are made, which helps me write about them.",
+      body: "I built my own apps, including RL Notes and Cherry Water. It taught me how software products are made, which helps me write about them.",
     },
     {
       id: "writing",

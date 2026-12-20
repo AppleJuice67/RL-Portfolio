@@ -193,6 +193,34 @@
   var K = S.skills;
   $("sh").textContent = K.title;
   function dot(level) { return el("span", "lv lv--" + level); }
+  /* How I write: five habits, each with a before and after */
+  var RU = S.rules;
+  if (RU && $("hwh")) {
+    var hwh = $("hwh"); hwh.innerHTML = "How I <span>write.</span>"; $("hwLede").textContent = RU.lede;
+    var tabs = $("hwTabs"), panel = $("hwPanel"), tabEls = [], cur = 0;
+    function showRule(i, focus) {
+      cur = i; var r = RU.items[i];
+      tabEls.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      panel.setAttribute("aria-labelledby", "hwt" + i); panel.innerHTML = "";
+      var b = el("div", "rl rl--before"); b.appendChild(el("p", "rl__lab", "Before")); b.appendChild(el("p", "rl__txt", r.before));
+      var a = el("div", "rl rl--after"); a.appendChild(el("p", "rl__lab", "After"));
+      if (Array.isArray(r.after)) { var ol = el("ol", "rl__steps"); r.after.forEach(function (t) { ol.appendChild(el("li", "", t)); }); a.appendChild(ol); }
+      else a.appendChild(el("p", "rl__txt", r.after));
+      panel.appendChild(b); panel.appendChild(a); panel.appendChild(el("p", "rl__why", r.why));
+      if (focus) tabEls[i].focus();
+    }
+    RU.items.forEach(function (r, i) {
+      var t = el("button", "howw__tab", r.name); t.type = "button"; t.setAttribute("role", "tab"); t.id = "hwt" + i;
+      t.addEventListener("click", function () { showRule(i); });
+      t.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") { e.preventDefault(); showRule((cur + 1) % RU.items.length, true); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); showRule((cur + RU.items.length - 1) % RU.items.length, true); }
+      });
+      tabs.appendChild(t); tabEls.push(t);
+    });
+    showRule(0);
+  }
+
   /* "What I write" list removed from the page; its data (skills.writing) stays in content.js. */
   document.querySelectorAll("[data-needs=writing]").forEach(function (a) { a.classList.add("is-off"); a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; });
   /* Tools: simple drawn icons, one tile each. These are original glyphs, not brand logos. */
@@ -805,7 +833,7 @@
   (function () {
     var heads = document.querySelectorAll("h2");
     heads.forEach(function (h) { h.classList.add("dimh"); });
-    var blocks = document.querySelectorAll(".drow, .doer, .does__head, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
+    var blocks = document.querySelectorAll(".drow, .doer, .does__head, .skills__top > *, .howw__tabs, .howw__panel, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
     var targets = Array.prototype.slice.call(blocks).concat(Array.prototype.slice.call(heads));
     if (reduced || !("IntersectionObserver" in window)) { targets.forEach(function (t) { t.classList.add("in"); }); }
     else {
