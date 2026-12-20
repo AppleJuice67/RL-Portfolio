@@ -294,13 +294,14 @@ h2 span{color:var(--blue)}
   .row__when{padding-top:0}
   .row--current,.row--upcoming{margin:0 -12px;padding-left:12px;padding-right:12px}
 }
-@media (max-width:640px){
+@media (max-width:780px){
   html{scroll-padding-top:120px}
   .top{gap:0 8px;padding:8px var(--pad);flex-wrap:wrap}
   .top nav{order:3;flex:1 0 100%;margin:0 -8px}
-  #nav{justify-content:space-between}
-  #nav{gap:0}
+  #nav{justify-content:space-between;gap:0}
   #nav a{padding:0 5px;font-size:.88rem;white-space:nowrap}
+}
+@media (max-width:640px){
   .mark__role{display:none}
   .hr{min-width:44px}
   .hr__v{display:none}
