@@ -1096,3 +1096,22 @@ h1 > span.w{background:none;transition:none}
 .rl--after{box-shadow:0 0 0 0 transparent}
 .is-anim .rule.is-in .rl--after{animation:rlGlow 1.2s ease 1.2s both}
 @keyframes rlGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sun) 0%,transparent)}40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--sun) 55%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* How I work, merged with What I Do: text left, scene right, timeline below */
+.how__top{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:clamp(14px,2.5vh,28px)}
+.how__left .note{margin-top:clamp(14px,2.4vh,26px)}
+.how__scene{position:static!important;margin:0}
+.how__scene .doer__stage{border-radius:16px}
+.how__scene .doer__cap{margin-top:8px;font-size:.9rem}
+@media (max-width:899px){.how__top{grid-template-columns:1fr}.how__scene{max-width:340px}}
+.how.is-scroll .how__pin{padding:12px 0}
+.how__top{grid-template-columns:minmax(0,1fr) minmax(220px,290px)}
+.how.is-scroll .how__head h2{font-size:clamp(2rem,4vw,3rem)}
+.how.is-scroll #drawing{max-height:34vh}
+.how.is-scroll #drawing{max-height:none}
+.how.is-scroll figure.section{margin-left:auto;margin-right:auto}
+.how.is-scroll .how__left .note{margin-top:10px}
+.how.is-scroll .how__lede{margin-top:8px}
+.how.is-scroll figure.section{width:100%}
+@media (max-width:899px){.how__top{grid-template-columns:minmax(0,1fr)}.how__scene{max-width:320px;width:100%}}
+.how__scene{order:2}

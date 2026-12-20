@@ -85,10 +85,9 @@
     return box;
   }
 
-  /* What I Do: three rows, and a line figure that changes pose with the open row */
-  var DO = S.does;
-  if (DO) {
-    $("doesh").textContent = DO.title; $("doesLede").textContent = DO.lede;
+  /* How I work scenes: a line drawing of each moment of the day (study, learn, build, document, grow) */
+  var setScene = function () {};
+  if ($("doerStage")) {
     var LN = function (d, delay, cls) { return "<path class=\"f ln" + (cls ? " " + cls : "") + "\" pathLength=\"1\" style=\"--d:" + delay + "s\" d=\"" + d + "\"/>"; };
     var POP = function (inner, delay) { return "<g class=\"pop\" style=\"--d:" + delay + "s\">" + inner + "</g>"; };
     var docRows = "";
@@ -96,6 +95,11 @@
       docRows += POP("<circle class=\"f pl\" cx=\"140\" cy=\"" + r[0] + "\" r=\"9\"/><path class=\"f th\" d=\"M136 " + r[0] + "l3 3 5-6\"/>", r[1]) + LN("M160 " + r[0] + "h110", r[1]) + LN("M160 " + (r[0] + 12) + "h70", r[1], "th");
     });
     var POSES = {
+      grow: "<g class=\"prop\"><path class=\"f\" d=\"M60 350h300\"/>" +
+        [[80, 270, 80, .2], [170, 210, 140, .6], [260, 150, 200, 1]].map(function (b) { return POP("<rect class=\"f pl\" x=\"" + b[0] + "\" y=\"" + b[1] + "\" width=\"70\" height=\"" + b[2] + "\" rx=\"6\"/>", b[3]); }).join("") +
+        LN("M96 246L196 186 266 128M250 124l18 3-5 17", 1.3, "pen") + LN("M295 150V112", 1.9, "stem") +
+        "<g class=\"leaf leaf--l\" style=\"--d:2.4s\"><path class=\"f g\" d=\"M294 128c-16-2-24-12-22-24 12 1 22 10 22 24z\"/></g>" +
+        "<g class=\"leaf leaf--r\" style=\"--d:2.6s\"><path class=\"f g\" d=\"M296 118c16-2 24-12 22-24-12 1-22 10-22 24z\"/></g></g>",
       document: "<g class=\"prop\"><rect class=\"f pl\" x=\"110\" y=\"46\" width=\"200\" height=\"300\" rx=\"8\"/>" +
         POP("<rect class=\"f g\" x=\"130\" y=\"66\" width=\"64\" height=\"14\" rx=\"3\"/><path class=\"f th\" d=\"M210 73h80\"/><path class=\"f tt\" d=\"M130 104h130\"/><path class=\"f\" d=\"M130 128h60\"/>", 0) +
         docRows + POP("<rect class=\"f g\" x=\"130\" y=\"288\" width=\"160\" height=\"40\" rx=\"6\"/>", 2.8) + LN("M144 302h100", 2.9, "th") + LN("M144 314h60", 3.1, "th") +
@@ -125,48 +129,20 @@
         "<g class=\"leaf leaf--r\" style=\"--d:3.3s\"><path class=\"f g\" d=\"M211 246c30-4 44-24 40-44-24 2-40 18-40 44z\"/></g>" +
         "<g class=\"leaf leaf--t\" style=\"--d:3.6s\"><path class=\"f g\" d=\"M210 204c-12-8-14-22-8-34 12 6 16 20 8 34z\"/></g></g>",
     };
-    var CAPS = { study: "Study: research before writing.", document: "Document: a procedure, written step by step.", build: "Build: an app taking shape.", learn: "Learn: understand, write, check, then grow." };
+    var CAPS = { study: "Exploring: questions before answers.", learn: "Learning: understand, write, check.", build: "Building: an app taking shape.", document: "Documenting: a procedure, step by step.", grow: "Growing: each task builds on the last." };
+    var sceneKeys = ["study", "learn", "build", "document", "grow"];
     var svgS = "<svg class=\"doer__svg\" viewBox=\"0 0 420 420\" aria-hidden=\"true\" focusable=\"false\">" +
       "<rect class=\"bp-sheet\" x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\"/><rect x=\"1\" y=\"1\" width=\"418\" height=\"418\" rx=\"16\" fill=\"url(#bpm)\"/>";
-    var keys = DO.rows.map(function (r) { return r.key; });
-    keys.forEach(function (k) { svgS += "<g class=\"pose\" data-pose=\"" + k + "\">" + (POSES[k] || "") + "</g>"; });
+    sceneKeys.forEach(function (k) { svgS += "<g class=\"pose\" data-pose=\"" + k + "\">" + POSES[k] + "</g>"; });
     svgS += "<g class=\"doer__marks\"><path d=\"M14 40V14h26M406 380v26h-26\"/></g></svg>";
     $("doerStage").innerHTML = svgS;
     var poseEls = {}; $("doerStage").querySelectorAll(".pose").forEach(function (g) { poseEls[g.getAttribute("data-pose")] = g; });
-    var cap = $("doerCap"), openKey = keys[0], shownKey = null;
-    function setPose(k) {
-      if (k === shownKey) return; shownKey = k;
-      keys.forEach(function (x) { poseEls[x].classList.toggle("is-on", x === k); });
-      cap.textContent = CAPS[k] || "";
-    }
-    var dl = $("does"), rowEls = {};
-    function open(k) {
-      openKey = k;
-      keys.forEach(function (x) {
-        var on = x === k, r = rowEls[x];
-        r.li.classList.toggle("is-open", on); r.btn.setAttribute("aria-expanded", String(on)); r.panel.setAttribute("aria-hidden", String(!on));
-        r.panel.querySelectorAll("a").forEach(function (a) { a.tabIndex = on ? 0 : -1; });
-      });
-      setPose(k);
-    }
-    DO.rows.forEach(function (d, i) {
-      var li = el("li", "drow"), btn = el("button", "drow__btn"); btn.type = "button"; btn.id = "drow-" + d.key;
-      btn.setAttribute("aria-controls", "drowp-" + d.key);
-      btn.appendChild(el("span", "drow__n", String(i + 1)));
-      var tx = el("span", "drow__tx"); tx.appendChild(el("span", "drow__verb", d.verb)); tx.appendChild(el("span", "drow__tag", d.tag)); btn.appendChild(tx);
-      var pl = el("span", "drow__plus"); pl.setAttribute("aria-hidden", "true"); btn.appendChild(pl);
-      var panel = el("div", "drow__panel"); panel.id = "drowp-" + d.key; panel.setAttribute("role", "region"); panel.setAttribute("aria-labelledby", btn.id);
-      var inner = el("div", "drow__inner"); inner.appendChild(el("p", "drow__line", d.line));
-      var ul = el("ul", "drow__list"); d.items.forEach(function (t) { ul.appendChild(el("li", "", t)); }); inner.appendChild(ul);
-      if (d.link) { var a = el("a", "wlink drow__link", d.link.text); a.href = d.link.href; if (d.link.needs) a.setAttribute("data-needs", d.link.needs); inner.appendChild(a); }
-      panel.appendChild(inner); li.appendChild(btn); li.appendChild(panel); dl.appendChild(li);
-      rowEls[d.key] = { li: li, btn: btn, panel: panel };
-      btn.addEventListener("click", function () { open(d.key); });
-      li.addEventListener("mouseenter", function () { setPose(d.key); });
-    });
-    dl.addEventListener("mouseleave", function () { setPose(openKey); });
-    dl.addEventListener("focusin", function (e) { var li = e.target.closest(".drow"); if (li) keys.forEach(function (x) { if (rowEls[x].li === li) setPose(x); }); });
-    open(keys[0]);
+    var shownKey = null;
+    setScene = function (k) {
+      if (!poseEls[k] || k === shownKey) return; shownKey = k;
+      sceneKeys.forEach(function (x) { poseEls[x].classList.toggle("is-on", x === k); });
+      $("doerCap").textContent = CAPS[k] || "";
+    };
   }
 
   /* Hero card: an annotated mini guide (general example; data in content.js: heroCard) */
@@ -664,6 +640,7 @@
     $('noteTime').textContent = S.moments[i].time;
     $('noteVerb').textContent = words(i);
     $('noteLine').textContent = S.moments[i].line;
+    setScene(S.moments[i].scene);
     stations.forEach(function (s, k) { s.classList.toggle('done', k < i); });
     callouts.forEach(function (s, k) { s.classList.toggle('done', k < i); });
     var m = S.moments[i], fc = $('facts');
@@ -721,10 +698,19 @@
   }
   function applyMode() {
     var on = usePin(); howEl.classList.toggle('is-scroll', on);
+    var fig = howEl.querySelector('figure.section');
+    if (on) {
+      /* fit the timeline drawing into what is left of the screen under the text and scene */
+      var avail = window.innerHeight - PIN_TOP - 56 - howEl.querySelector('.how__top').offsetHeight - $('hours').offsetHeight;
+      if (avail < 170) { on = false; howEl.classList.remove('is-scroll'); fig.style.maxWidth = ''; }
+      else fig.style.maxWidth = Math.round(avail * 1200 / 342) + 'px';
+    } else fig.style.maxWidth = '';
     if (on) onScroll(); else { $('pf').setAttribute('d', 'M' + STATIONS[0] + ' -52H' + STATIONS[current]); goTo(current, true); }
   }
   window.addEventListener('scroll', function () { if (howEl.classList.contains('is-scroll') && !scrollTick) scrollTick = requestAnimationFrame(onScroll); }, { passive: true });
   window.addEventListener('resize', applyMode);
+  window.addEventListener('load', function () { if (!howEl.classList.contains('is-played')) applyMode(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!howEl.classList.contains('is-played')) applyMode(); });
 
   S.moments.forEach(function (m, i) {
     var label = el('label', 'hr');
@@ -828,7 +814,7 @@
   (function () {
     var heads = document.querySelectorAll("h2");
     heads.forEach(function (h) { h.classList.add("dimh"); });
-    var blocks = document.querySelectorAll(".drow, .doer, .does__head, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
+    var blocks = document.querySelectorAll(".skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
     var targets = Array.prototype.slice.call(blocks).concat(Array.prototype.slice.call(heads));
     if (reduced || !("IntersectionObserver" in window)) { targets.forEach(function (t) { t.classList.add("in"); }); }
     else {

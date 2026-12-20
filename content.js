@@ -54,19 +54,19 @@ window.SITE = {
   // Sections appear in the navigation only when ready is true.
   nav: [
     { label: "Home", href: "#top", ready: true },
+    { label: "Projects", href: "#work", ready: true },
     { label: "About", href: "#about", ready: true },
     { label: "Experience", href: "#journey", ready: true },
-    { label: "Projects", href: "#work", ready: true },
     { label: "Contact", href: "#contact", ready: true },
   ],
 
   // The five moments of the hero drawing: I explore. I learn. I build. I document. I grow.
   moments: [
-    { verb: "Explore", time: "08:12", line: "I start with questions about any subject: what it is, who uses it, and where people get stuck.", do: "Read what already exists and watch how people use it.", check: "Write down what I do not understand yet.", out: "A list of open questions." },
-    { verb: "Learn", time: "10:40", line: "I learn by doing, then write down what I learned so it sticks.", do: "Read it, try it myself, take notes.", check: "Explain it back in my own words.", out: "Clear notes I can reuse." },
-    { verb: "Build", time: "13:05", line: "I build small, working things: Cherry Water, RL Notes, and this site.", do: "Make a small version that works.", check: "Run it the way a new user would.", out: "Something working, and its rough edges." },
-    { verb: "Document", time: "15:30", line: "I turn what I know into steps other people can follow.", do: "Turn it into numbered steps in plain language.", check: "Follow the steps exactly as written.", out: "A procedure someone else can use." },
-    { verb: "Grow", time: "18:10", line: "Each chapter adds a skill I can use in the next one.", do: "Review what worked and what did not.", check: "Note what I would do differently.", out: "A skill for the next task." },
+    { verb: "Explore", scene: "study", time: "08:12", line: "I start with questions about any subject: what it is, who uses it, and where people get stuck.", do: "Read what already exists and watch how people use it.", check: "Write down what I do not understand yet.", out: "A list of open questions." },
+    { verb: "Learn", scene: "learn", time: "10:40", line: "I learn by doing and write it down. Each subject becomes the foundation for the next task.", do: "Read it, try it myself, take notes.", check: "Explain it back in my own words.", out: "Clear notes I can reuse." },
+    { verb: "Build", scene: "build", time: "13:05", line: "I come from a building background, so I understand much of what engineers and developers are doing.", do: "Make a small version that works.", check: "Run it the way a new user would.", out: "Something working, and its rough edges." },
+    { verb: "Document", scene: "document", time: "15:30", line: "I turn what I know into steps other people can follow.", do: "Turn it into numbered steps in plain language.", check: "Follow the steps exactly as written.", out: "A procedure someone else can use." },
+    { verb: "Grow", scene: "grow", time: "18:10", line: "Each chapter adds a skill I can use in the next one.", do: "Review what worked and what did not.", check: "Note what I would do differently.", out: "A skill for the next task." },
   ],
   defaultMoment: 3,
 
@@ -168,6 +168,7 @@ window.SITE = {
     ],
   },
 
+  // What I Do (no longer shown: merged into How I work). Kept for reference.
   // What I Do. Three rows; the figure beside them changes pose with the open row. Facts only.
   does: {
     title: "What I Do.",

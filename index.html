@@ -57,33 +57,61 @@
     </div>
   </section>
 
-  <section class="does" id="whatido" aria-labelledby="doesh">
-    <div class="does__head">
-      <h2 id="doesh"></h2>
-      <p class="does__lede" id="doesLede"></p>
+  <section class="work" id="work" aria-labelledby="wh">
+    <h2 id="wh">My <span>projects.</span></h2>
+    <p class="work__hint">The apps I built, and the documentation I wrote for them.</p>
+    <div class="cases" id="workList"></div>
+  </section>
+
+  <section class="writing" id="writing" aria-labelledby="wrh" hidden>
+    <p class="draftbar" id="draftbar" hidden></p>
+    <h2 id="wrh"></h2>
+    <p class="writing__lede" id="wrLede"></p>
+    <div class="paper">
+      <div class="paper__bar">
+        <div class="paper__tabs" role="tablist" aria-label="Sample views">
+          <button type="button" role="tab" id="tabDoc" aria-selected="true" aria-controls="docPane">The document</button>
+          <button type="button" role="tab" id="tabShows" aria-selected="false" aria-controls="showsPane" tabindex="-1">What it shows</button>
+        </div>
+        <p class="paper__meta" id="docMeta"></p>
+      </div>
+      <div class="paper__pane doc" id="docPane" role="tabpanel" aria-labelledby="tabDoc" tabindex="0"></div>
+      <div class="paper__pane shows" id="showsPane" role="tabpanel" aria-labelledby="tabShows" tabindex="0" hidden></div>
     </div>
-    <div class="does__grid">
-      <ul class="drows" id="does"></ul>
-      <figure class="doer" id="doer">
-        <div class="doer__stage" id="doerStage"></div>
-        <figcaption class="doer__cap" id="doerCap" aria-live="polite"></figcaption>
-      </figure>
+  </section>
+
+  <section class="skills" id="skills" aria-labelledby="sh">
+    <h2 id="sh"></h2>
+    <div class="skills__top">
+      <div class="demo" id="demo"></div>
     </div>
+    </section>
+
+  <section class="howw" id="howw" aria-labelledby="hwh">
+    <h2 id="hwh"></h2>
+    <p class="howw__lede" id="hwLede"></p>
+    <ol class="howw__list" id="hwList"></ol>
   </section>
 
   <section class="how" id="how" aria-labelledby="howh">
     <div class="how__pin">
-    <div class="hero__row">
-      <div class="how__head">
-        <h2 id="howh">How I <span>work.</span></h2>
-        <p class="how__lede">Five moments of a working day. Scroll to move through the day, or select a moment below.</p>
+    <div class="how__top">
+      <div class="how__left">
+        <div class="how__head">
+          <h2 id="howh">How I <span>work.</span></h2>
+          <p class="how__lede" id="howLede">A technical writer makes things that are hard to follow easy to follow. Here is a working day: scroll through it, or select a moment below.</p>
+        </div>
+        <aside class="note" aria-live="polite">
+          <p class="note__time" id="noteTime">08:12</p>
+          <p class="note__verb" id="noteVerb">I explore.</p>
+          <p class="note__line" id="noteLine"></p>
+          <dl class="facts" id="facts"></dl>
+        </aside>
       </div>
-      <aside class="note" aria-live="polite">
-        <p class="note__time" id="noteTime">15:30</p>
-        <p class="note__verb" id="noteVerb">I document.</p>
-        <p class="note__line" id="noteLine">I turn what I know into steps other people can follow.</p>
-        <dl class="facts" id="facts"></dl>
-      </aside>
+      <figure class="doer how__scene" id="doer">
+        <div class="doer__stage" id="doerStage"></div>
+        <figcaption class="doer__cap" id="doerCap" aria-live="polite"></figcaption>
+      </figure>
     </div>
 
     <figure class="section">
@@ -130,37 +158,6 @@
     </div>
   </section>
 
-
-  <section class="skills" id="skills" aria-labelledby="sh">
-    <h2 id="sh"></h2>
-    <div class="skills__top">
-      <div class="demo" id="demo"></div>
-    </div>
-    </section>
-
-  <section class="howw" id="howw" aria-labelledby="hwh">
-    <h2 id="hwh"></h2>
-    <p class="howw__lede" id="hwLede"></p>
-    <ol class="howw__list" id="hwList"></ol>
-  </section>
-
-  <section class="writing" id="writing" aria-labelledby="wrh" hidden>
-    <p class="draftbar" id="draftbar" hidden></p>
-    <h2 id="wrh"></h2>
-    <p class="writing__lede" id="wrLede"></p>
-    <div class="paper">
-      <div class="paper__bar">
-        <div class="paper__tabs" role="tablist" aria-label="Sample views">
-          <button type="button" role="tab" id="tabDoc" aria-selected="true" aria-controls="docPane">The document</button>
-          <button type="button" role="tab" id="tabShows" aria-selected="false" aria-controls="showsPane" tabindex="-1">What it shows</button>
-        </div>
-        <p class="paper__meta" id="docMeta"></p>
-      </div>
-      <div class="paper__pane doc" id="docPane" role="tabpanel" aria-labelledby="tabDoc" tabindex="0"></div>
-      <div class="paper__pane shows" id="showsPane" role="tabpanel" aria-labelledby="tabShows" tabindex="0" hidden></div>
-    </div>
-  </section>
-
   <section class="skills skills--tools" aria-label="Tools I use">
     <div class="tools" id="tools"></div>
   </section>
@@ -177,11 +174,6 @@
     <h2 id="jh">My <span>experience.</span></h2>
     <p class="journey__lede">I didn't take a straight line. Each step taught me something the next one used.</p>
     <ol class="ledger" id="ledger"></ol>
-  </section>
-  <section class="work" id="work" aria-labelledby="wh">
-    <h2 id="wh">My <span>projects.</span></h2>
-    <p class="work__hint">The apps I built, and the documentation I wrote for them.</p>
-    <div class="cases" id="workList"></div>
   </section>
 </main>
 
