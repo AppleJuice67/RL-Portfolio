@@ -548,6 +548,13 @@
     var u = urls[st.via]; if (!u) return; /* no link yet, so the card is skipped */
     var li = el("li"), a = el("a", "chat__card chat__card--" + st.via); a.href = u;
     if (st.via !== "email") { a.target = "_blank"; a.rel = "noopener"; }
+    var BRAND = {
+      email: "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path fill=\"#4285F4\" d=\"M2 7.2v10.3A1.5 1.5 0 0 0 3.5 19H6.3V9.6z\"/><path fill=\"#34A853\" d=\"M21.9 7.2v10.3a1.5 1.5 0 0 1-1.5 1.5h-2.8V9.6z\"/><path fill=\"#FBBC04\" d=\"M17.6 5.4v4.2l4.3-3.2V5.9c0-1.7-1.9-2.6-3.2-1.7z\"/><path fill=\"#EA4335\" d=\"M6.3 9.6V5.4L12 9.7l5.6-4.3v4.2L12 13.9z\"/><path fill=\"#C5221F\" d=\"M2 5.9v1.3l4.3 2.4V5.4L5.3 4.2C4 3.300 2 4.200 2 5.900z\"/></svg>",
+      linkedin: "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><rect width=\"24\" height=\"24\" rx=\"4.500\" fill=\"#0A66C2\"/><path fill=\"#fff\" d=\"M5.400 9.500h2.700V18H5.400zM6.750 5.400a1.550 1.550 0 1 1 0 3.100 1.550 1.550 0 0 1 0-3.100zM10 9.500h2.600v1.200h.04c.36-.7 1.250-1.400 2.570-1.400 2.750 0 3.260 1.800 3.260 4.150V18h-2.700v-3.900c0-.93-.02-2.130-1.300-2.130-1.300 0-1.500 1.020-1.500 2.060V18H10z\"/></svg>",
+      github: "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 .297c-6.630 0-12 5.373-12 12 0 5.303 3.438 9.800 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.040-.015-2.040-3.338.724-4.042-1.610-4.042-1.610C4.422 18.070 3.633 17.700 3.633 17.700c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.070 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.930 0-1.310.465-2.380 1.235-3.220-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.300 1.230.96-.267 1.980-.399 3-.405 1.020.006 2.040.138 3 .405 2.280-1.552 3.285-1.230 3.285-1.230.645 1.653.24 2.873.12 3.176.765.84 1.230 1.910 1.230 3.220 0 4.610-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.220 0 1.605-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12\"/></svg>"
+    };
+    var ic = el("span", "chat__icon"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = BRAND[st.via] || "";
+    if (ic.innerHTML) a.appendChild(ic);
     var t = el("span", "chat__text"); t.appendChild(el("span", "chat__what", st.text)); t.appendChild(el("span", "chat__where", shown[st.via]));
     a.appendChild(t); a.appendChild(el("span", "chat__go")); a.lastChild.setAttribute("aria-hidden", "true");
     li.appendChild(a); stack.appendChild(li);

@@ -787,3 +787,20 @@ h1 > span.w{background:none;transition:none}
 .foot__top:hover::after{transform:translateY(-70%) rotate(45deg)}
 /* A printed page looks the same in both themes */
 .sheet{--sun:#e8a20a;--sun-soft:#f7dd94;--blue:#2f4a7d;--paper:#fff}
+
+/* Contact cards: frosted glass, tinted with each brand colour */
+.chat__card{--b:#ffffff;justify-content:flex-start;position:relative;overflow:hidden;color:var(--foot-ink);background:color-mix(in srgb,var(--b) 20%,transparent);border:1px solid color-mix(in srgb,var(--b) 50%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .35s var(--ease),background-color .3s,border-color .3s}
+.chat__card--email{--b:#ea4335;background:color-mix(in srgb,var(--b) 20%,transparent);color:var(--foot-ink)}
+.chat__card--linkedin{--b:#2b7fd6;background:color-mix(in srgb,var(--b) 24%,transparent);color:var(--foot-ink)}
+.chat__card--github{--b:#e6edf3;background:color-mix(in srgb,var(--b) 14%,transparent);color:var(--foot-ink)}
+.chat__card:hover{transform:translateX(6px);background:color-mix(in srgb,var(--b) 32%,transparent);border-color:color-mix(in srgb,var(--b) 80%,transparent)}
+.chat__icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--b) 16%,#fff 10%);border:1px solid color-mix(in srgb,var(--b) 40%,transparent);color:var(--foot-ink)}
+.chat__card--github .chat__icon{background:color-mix(in srgb,#fff 10%,transparent)}
+.chat__text{flex:1}
+.chat__go{margin-left:auto}
+.chat__card .chat__where{opacity:.8}
+@media (prefers-reduced-motion:reduce){.chat__card{transition:none}.chat__card:hover{transform:none}}
+.chat__card--email{background:color-mix(in srgb,var(--b) 30%,transparent)}
+.chat__card--linkedin{background:color-mix(in srgb,var(--b) 32%,transparent)}
+.chat__card--github{background:color-mix(in srgb,var(--b) 16%,transparent)}
+.chat__card--email .chat__icon,.chat__card--linkedin .chat__icon{background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.6)}
