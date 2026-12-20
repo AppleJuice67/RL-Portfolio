@@ -30,7 +30,7 @@ window.SITE = {
     whatsapp: "https://wa.me/qr/UUPHSG7N4RM3L1", // a WhatsApp chat link (from your QR code), so your number is not printed on the page
     viber: "+63 993 310 7280",
     // Shown in the contact card at the bottom of the page.
-    availability: "Available now for technical writing work",
+    availability: "Available for freelance work",
     // What you are looking for. Shown in the contact card. Change a value when your situation changes.
     seeking: [
       { label: "Work", value: "Full-time, part-time, freelance or contract" },
@@ -46,7 +46,7 @@ window.SITE = {
       { via: "whatsapp", text: "WhatsApp" },
       { via: "viber", text: "Viber" },
     ],
-    pitch: "A project, an idea, or a process that is hard to follow? Tell me what you have in mind and we will work it out together.",
+    pitch: "Answer three short questions and I\u2019ll reply by email with how I would approach it.",
     greeting: "Hi, I\u2019m Rommel. What are you working on?",
     notes: "https://applejuice67.github.io/blog_app/",
   },
@@ -304,15 +304,6 @@ window.SITE = {
         shows: "Explaining a tool in the order a shift runs: sell, record, close, back up.",
       },
       repo: null, // https://github.com/AppleJuice67/Cherry-Water-Management-System returned "not found" on 2026-12-19. Put the correct link here to show a View source button.
-    },
-    {
-      id: "portfolio",
-      name: "This portfolio",
-      kind: "Personal website",
-      summary: "The site you are on. It is plain HTML, CSS and JavaScript, with all of its content in one data file, so I can update it as my career grows without redesigning it.",
-      stack: ["HTML", "CSS", "JavaScript"],
-      live: null,
-      repo: null,
     },
   ],
 

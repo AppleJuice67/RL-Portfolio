@@ -548,80 +548,92 @@
     cases.appendChild(a);
   });
 
-  /* Footer contact card: a small chat, with one coloured reply card per channel. */
+  /* Footer contact */
   var c = S.contact;
   $("footLede").textContent = c.pitch || "";
   var hire = $("hire");
-  /* Easy first step: a ready-made email, a one-click copy, and what a good first message includes */
+  /* Contact: a three-line project brief that opens a ready-made email, plus the other ways to reach me. */
   (function () {
     var intro = document.querySelector(".foot__intro");
     if (!intro || !c.email) return;
-    var act = el("div", "foot__act");
-    var subject = "Technical writing enquiry";
-    var body = "Hi Rommel,\r\n\r\nWhat it is (a procedure, a guide, a report...):\r\nWho will use it:\r\nWhen I need it:\r\n";
-    var mail = el("a", "btn btn--sun", "Email me"); mail.href = "mailto:" + c.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    var copy = el("button", "btn", "Copy email address"); copy.type = "button";
-    var say = el("span", "sr"); say.setAttribute("role", "status");
-    copy.addEventListener("click", function () {
+    var av = el("p", "foot__avail"); av.appendChild(el("i"));
+    var avt = document.createTextNode(""); av.appendChild(avt); intro.appendChild(av);
+    function tick() {
+      var t = c.availability || "Available";
+      try { t += " \u00B7 " + (c.location ? c.location.split(",")[0] + ", " : "") + new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: c.timezone || undefined }).format(new Date()) + " my time"; } catch (x) {}
+      avt.nodeValue = t;
+    }
+    tick(); setInterval(tick, 30000);
+
+    function digits(n) { return String(n || "").replace(/\D/g, ""); }
+    var ICON = {
+      email: "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" d=\"M3 6h18v12H3zM3 7l9 6 9-6\"/></svg>",
+      linkedin: "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><rect width=\"24\" height=\"24\" rx=\"4.5\" fill=\"#0A66C2\"/><path fill=\"#fff\" d=\"M5.4 9.5h2.7V18H5.4zM6.75 5.4a1.55 1.55 0 1 1 0 3.1 1.55 1.55 0 0 1 0-3.1zM10 9.5h2.6v1.2h.04c.36-.7 1.25-1.4 2.57-1.4 2.75 0 3.26 1.8 3.26 4.15V18h-2.7v-3.9c0-.93-.02-2.13-1.3-2.13-1.3 0-1.5 1.02-1.5 2.06V18H10z\"/></svg>",
+      whatsapp: "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"11\" fill=\"#25D366\"/><path fill=\"#fff\" d=\"M16.6 14.2c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.9 2.3 1 2.5c.1.2 1.7 2.6 4.2 3.7 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.4-.2z\"/></svg>",
+      viber: "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path fill=\"#7360F2\" d=\"M12 2.5c-5.5 0-8.5 2.8-8.5 8 0 2.6 1 4.6 2.8 5.8V21l3.6-2.3c.7.1 1.4.2 2.1.2 5.5 0 8.5-2.8 8.5-8S17.5 2.5 12 2.5z\"/><path fill=\"#fff\" d=\"M9.2 7.4c.4-.3 1-.1 1.2.4l.6 1.2c.1.3.1.6-.2.8l-.5.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.5c.2-.2.6-.3.9-.2l1.2.6c.5.2.7.8.4 1.2-.5.8-1.4 1.2-2.4 1-3.1-.9-5.3-3.1-6.2-6.2-.2-.9.2-1.8.8-2.2z\"/></svg>"
+    };
+    var ways = el("ul", "foot__ways");
+    var copyBtn;
+    [["email", "Copy email", null],
+     ["linkedin", "LinkedIn", c.linkedin],
+     ["whatsapp", "WhatsApp", /^https?:/.test(c.whatsapp || "") ? c.whatsapp : (digits(c.whatsapp) && "https://wa.me/" + digits(c.whatsapp))],
+     ["viber", c.viber || "Viber", digits(c.viber) && "viber://chat?number=%2B" + digits(c.viber)]
+    ].forEach(function (w) {
+      if (w[0] !== "email" && !w[2]) return;
+      var li = el("li"), a;
+      if (w[0] === "email") { a = el("button", "way"); a.type = "button"; copyBtn = a; }
+      else { a = el("a", "way"); a.href = w[2]; a.target = "_blank"; a.rel = "noopener"; }
+      var ic = el("span", "way__ic"); ic.innerHTML = ICON[w[0]]; a.appendChild(ic);
+      var lab = el("span", "way__t", w[1]); a.appendChild(lab);
+      li.appendChild(a); ways.appendChild(li);
+    });
+    var waysH = el("p", "foot__waysh", "Or reach me directly");
+    intro.appendChild(waysH); intro.appendChild(ways);
+    var say = el("span", "sr"); say.setAttribute("role", "status"); intro.appendChild(say);
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      var lab = copyBtn.querySelector(".way__t");
       function done(ok) {
-        copy.textContent = ok ? "Copied" : c.email; copy.classList.toggle("is-done", ok); say.textContent = ok ? "Email address copied" : "";
-        setTimeout(function () { copy.textContent = "Copy email address"; copy.classList.remove("is-done"); say.textContent = ""; }, 2200);
+        lab.textContent = ok ? "Copied" : c.email; copyBtn.classList.toggle("is-done", ok); say.textContent = ok ? "Email address copied" : "";
+        setTimeout(function () { lab.textContent = "Copy email"; copyBtn.classList.remove("is-done"); say.textContent = ""; }, 2200);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c.email).then(function () { done(true); }, function () { done(false); });
       else done(false);
     });
-    act.appendChild(mail); act.appendChild(copy); act.appendChild(say);
-    intro.appendChild(act);
-    var brief = el("div", "foot__brief");
-    brief.appendChild(el("p", "foot__briefh", "A good first message says"));
-    var bl = el("ul");
-    ["What it is: a procedure, a guide, a report", "Who will use it", "When you need it"].forEach(function (t) { bl.appendChild(el("li", "", t)); });
-    brief.appendChild(bl); intro.appendChild(brief);
+
+    /* The brief */
+    var f = el("form", "brief"); f.noValidate = true; f.setAttribute("aria-labelledby", "briefH");
+    var head = el("div", "brief__head");
+    var h = el("h3", "brief__h", "Project brief"); h.id = "briefH"; head.appendChild(h);
+    head.appendChild(el("span", "brief__no", "3 questions"));
+    f.appendChild(head);
+    var FIELDS = [
+      { id: "bWhat", label: "What needs writing?", ph: "A user guide for our booking app", need: true },
+      { id: "bWho", label: "Who will read it?", ph: "New front-desk staff" },
+      { id: "bWhen", label: "When do you need it?", ph: "By the end of March" }
+    ];
+    var inputs = {};
+    FIELDS.forEach(function (d, i) {
+      var row = el("div", "brief__row");
+      var l = el("label", "brief__l"); l.htmlFor = d.id;
+      l.appendChild(el("span", "brief__n", String(i + 1)));
+      l.appendChild(document.createTextNode(d.label));
+      var inp = el("input", "brief__in"); inp.id = d.id; inp.type = "text"; inp.placeholder = d.ph; inp.autocomplete = "off"; inp.maxLength = 300;
+      row.appendChild(l); row.appendChild(inp);
+      if (d.need) { var er = el("p", "brief__err"); er.id = d.id + "Err"; inp.setAttribute("aria-describedby", er.id); row.appendChild(er); inp.addEventListener("input", function () { er.textContent = ""; inp.removeAttribute("aria-invalid"); }); }
+      f.appendChild(row); inputs[d.id] = inp;
+    });
+    var go = el("button", "btn btn--sun brief__go", "Send as email"); go.type = "submit";
+    f.appendChild(go);
+    f.appendChild(el("p", "brief__note", "This opens your email app with the message written. Nothing is sent until you press send."));
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var what = inputs.bWhat.value.trim(), who = inputs.bWho.value.trim(), when = inputs.bWhen.value.trim();
+      if (!what) { $("bWhatErr").textContent = "Tell me what needs writing first."; inputs.bWhat.setAttribute("aria-invalid", "true"); inputs.bWhat.focus(); return; }
+      var body = "Hi Rommel,\r\n\r\nWhat needs writing: " + what + "\r\nWho will read it: " + (who || "-") + "\r\nWhen I need it: " + (when || "-") + "\r\n\r\n";
+      location.href = "mailto:" + c.email + "?subject=" + encodeURIComponent("Project brief: " + what.slice(0, 60)) + "&body=" + encodeURIComponent(body);
+    });
+    hire.appendChild(f);
   })();
-  var top = el("div", "chat__top");
-  if (S.about && S.about.photo) { var av = el("img", "chat__photo"); av.src = S.about.photo; av.alt = ""; av.width = 56; av.height = 56; top.appendChild(av); }
-  var who = el("div", "chat__who");
-  who.appendChild(el("p", "chat__name", S.name));
-  var pill = el("p", "chat__avail"); pill.appendChild(el("i")); pill.appendChild(document.createTextNode(c.availability || "Available")); who.appendChild(pill);
-  var tm = el("p", "chat__time"); who.appendChild(tm);
-  top.appendChild(who); hire.appendChild(top);
-  function tick() {
-    try { tm.textContent = (c.location || "") + " \u00B7 my time " + new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: c.timezone || undefined }).format(new Date()); }
-    catch (x) { tm.textContent = c.location || ""; }
-  }
-  tick(); setInterval(tick, 30000);
-  var talk = el("div", "chat__talk");
-  talk.appendChild(el("p", "chat__bubble", c.greeting || ""));
-  hire.appendChild(talk);
-  if (c.seeking && c.seeking.length) {
-    var dl = el("dl", "chat__seek");
-    c.seeking.forEach(function (r) { var row = el("div"); row.appendChild(el("dt", "", r.label)); row.appendChild(el("dd", "", r.value)); dl.appendChild(row); });
-    hire.appendChild(dl);
-  }
-  var stack = el("ul", "chat__stack");
-  function digits(n) { return String(n || "").replace(/\D/g, ""); }
-  var urls = { email: c.email && "mailto:" + c.email, linkedin: c.linkedin, github: c.github,
-    whatsapp: /^https?:/.test(c.whatsapp || "") ? c.whatsapp : (digits(c.whatsapp) && "https://wa.me/" + digits(c.whatsapp)),
-    viber: digits(c.viber) && "viber://chat?number=%2B" + digits(c.viber) };
-  var shown = { email: c.email, linkedin: c.linkedin && c.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), github: c.github && c.github.replace(/^https?:\/\//, ""), whatsapp: /^https?:/.test(c.whatsapp || "") ? "Message me on WhatsApp" : c.whatsapp, viber: c.viber };
-  (c.steps || []).forEach(function (st) {
-    var u = urls[st.via]; if (!u) return; /* no link yet, so the card is skipped */
-    var li = el("li"), a = el("a", "chat__card chat__card--" + st.via); a.href = u;
-    if (st.via !== "email") { a.target = "_blank"; a.rel = "noopener"; }
-    var BRAND = {
-      whatsapp: "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path fill=\"#25D366\" d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z\"/></svg>",
-      viber: "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path fill=\"#7360F2\" d=\"M12 2.500C6.500 2.500 3.500 5.300 3.500 10.500c0 2.600 1 4.600 2.800 5.800V21l3.600-2.300c.7.100 1.400.2 2.100.2 5.500 0 8.500-2.800 8.500-8S17.500 2.500 12 2.500z\"/><path fill=\"#fff\" d=\"M9.200 7.400c.4-.3 1-.1 1.200.4l.6 1.200c.1.300.1.600-.2.800l-.5.500c.6 1.200 1.500 2.100 2.700 2.700l.5-.5c.2-.2.600-.3.900-.2l1.200.6c.5.200.7.800.4 1.200-.5.800-1.400 1.200-2.400 1-3.100-.9-5.300-3.100-6.200-6.200-.2-.9.200-1.800.8-2.200z\"/></svg>",
-      email: "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path fill=\"#4285F4\" d=\"M2 7.2v10.3A1.5 1.5 0 0 0 3.5 19H6.3V9.6z\"/><path fill=\"#34A853\" d=\"M21.9 7.2v10.3a1.5 1.5 0 0 1-1.5 1.5h-2.8V9.6z\"/><path fill=\"#FBBC04\" d=\"M17.6 5.4v4.2l4.3-3.2V5.9c0-1.7-1.9-2.6-3.2-1.7z\"/><path fill=\"#EA4335\" d=\"M6.3 9.6V5.4L12 9.7l5.6-4.3v4.2L12 13.9z\"/><path fill=\"#C5221F\" d=\"M2 5.9v1.3l4.3 2.4V5.4L5.3 4.2C4 3.300 2 4.200 2 5.900z\"/></svg>",
-      linkedin: "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><rect width=\"24\" height=\"24\" rx=\"4.500\" fill=\"#0A66C2\"/><path fill=\"#fff\" d=\"M5.400 9.500h2.700V18H5.400zM6.750 5.400a1.550 1.550 0 1 1 0 3.100 1.550 1.550 0 0 1 0-3.100zM10 9.500h2.600v1.200h.04c.36-.7 1.250-1.400 2.570-1.400 2.750 0 3.260 1.800 3.260 4.150V18h-2.700v-3.900c0-.93-.02-2.130-1.300-2.130-1.300 0-1.500 1.020-1.500 2.060V18H10z\"/></svg>",
-      github: "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 .297c-6.630 0-12 5.373-12 12 0 5.303 3.438 9.800 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.040-.015-2.040-3.338.724-4.042-1.610-4.042-1.610C4.422 18.070 3.633 17.700 3.633 17.700c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.070 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.930 0-1.310.465-2.380 1.235-3.220-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.300 1.230.96-.267 1.980-.399 3-.405 1.020.006 2.040.138 3 .405 2.280-1.552 3.285-1.230 3.285-1.230.645 1.653.24 2.873.12 3.176.765.84 1.230 1.910 1.230 3.220 0 4.610-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.220 0 1.605-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12\"/></svg>"
-    };
-    var ic = el("span", "chat__icon"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = BRAND[st.via] || "";
-    if (ic.innerHTML) a.appendChild(ic);
-    var t = el("span", "chat__text"); t.appendChild(el("span", "chat__what", st.text)); t.appendChild(el("span", "chat__where", shown[st.via]));
-    a.appendChild(t); a.appendChild(el("span", "chat__go")); a.lastChild.setAttribute("aria-hidden", "true");
-    li.appendChild(a); stack.appendChild(li);
-  });
-  hire.appendChild(stack);
 
   /* Blueprint focus: a gold marker slides along the dimension line to the chosen object. */
   var STATIONS = [300, 487, 675, 862, 1050];
