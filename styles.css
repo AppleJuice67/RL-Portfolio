@@ -571,3 +571,28 @@ h2 span{color:var(--blue)}
 @media (max-width:760px){.mk--odd{display:none}}
 @media (prefers-reduced-motion:reduce){.mk svg{animation:none}}
 .prog{position:absolute;left:0;bottom:-1px;width:100%;height:3px;background:var(--sun);transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none}
+
+/* Scroll reveals */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv.in{opacity:1;transform:none}
+@media print{.rv{opacity:1;transform:none}.dimh::after{transform:none}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+/* Heading dimension line: draws itself under each section heading */
+h2.dimh{width:fit-content;max-width:min(100%,14em)}
+h2.dimh::after{content:"";display:block;height:12px;margin-top:16px;transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease) .15s;background:linear-gradient(var(--blue),var(--blue)) left center/2px 12px no-repeat,linear-gradient(var(--blue),var(--blue)) right center/2px 12px no-repeat,linear-gradient(var(--blue),var(--blue)) center/100% 1.5px no-repeat}
+h2.dimh.in::after{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){h2.dimh::after{transform:none;transition:none}}
+
+/* Menu: the section in view */
+#nav a[aria-current]{background:color-mix(in srgb,var(--sun) 22%,transparent);box-shadow:inset 0 -3px 0 var(--sun)}
+
+/* Photo frame with registration corners */
+.about__frame{position:relative;display:inline-block;margin-bottom:24px;line-height:0}
+.about__frame .about__photo{margin:0;display:block}
+.about__frame::before,.about__frame::after{content:"";position:absolute;width:34px;height:34px;pointer-events:none;transition:transform .6s var(--ease)}
+.about__frame::before{left:-10px;top:-10px;border-left:3.5px solid var(--sun);border-top:3.5px solid var(--sun);border-top-left-radius:6px}
+.about__frame::after{right:-10px;bottom:-10px;border-right:3.5px solid var(--sun);border-bottom:3.5px solid var(--sun);border-bottom-right-radius:6px}
+.about__frame:hover::before{transform:translate(-5px,-5px)}
+.about__frame:hover::after{transform:translate(5px,5px)}
+

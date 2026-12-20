@@ -315,7 +315,8 @@
   if (A.photo) {
     var img = el("img", "about__photo"); img.src = A.photo; img.alt = A.photoAlt || "";
     img.width = 480; img.height = 600; img.loading = "lazy";
-    story.parentNode.insertBefore(img, story);
+    var frame = el("div", "about__frame"); frame.appendChild(img);
+    story.parentNode.insertBefore(frame, story);
   }
 
   /* Work: a list of projects and one panel. Live previews load only on request. */
@@ -553,5 +554,41 @@
     window.addEventListener("resize", ask);
     if (canHover) window.addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; ask(); }, { passive: true });
     sy = window.scrollY; frame();
+  })();
+
+  /* Scroll reveals, heading dimension lines and the menu highlight. Content is visible by default;
+     the hidden state is only applied to blocks that have not yet reached the viewport. */
+  (function () {
+    var heads = document.querySelectorAll("h2");
+    heads.forEach(function (h) { h.classList.add("dimh"); });
+    var blocks = document.querySelectorAll(".proof__list > li, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .work__list, .hire, .journey__lede");
+    var targets = Array.prototype.slice.call(blocks).concat(Array.prototype.slice.call(heads));
+    if (reduced || !("IntersectionObserver" in window)) { targets.forEach(function (t) { t.classList.add("in"); }); }
+    else {
+      var vh = window.innerHeight;
+      targets.forEach(function (t, i) {
+        if (t.getBoundingClientRect().top < vh * 0.9) { t.classList.add("in"); return; }
+        if (!t.classList.contains("dimh")) t.classList.add("rv");
+      });
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+      }, { rootMargin: "0px 0px -10% 0px", threshold: 0.05 });
+      targets.forEach(function (t) { if (!t.classList.contains("in")) io.observe(t); });
+    }
+    /* Menu: gold underline on the section in view */
+    var links = {};
+    document.querySelectorAll("#nav a").forEach(function (a) { links[a.getAttribute("href")] = a; });
+    var secs = Object.keys(links).map(function (h) { return document.querySelector(h); }).filter(Boolean);
+    function spy() {
+      var vh2 = window.innerHeight;
+      document.querySelectorAll(".rv:not(.in)").forEach(function (t) { if (t.getBoundingClientRect().top < vh2 * 0.9) t.classList.add("in"); });
+      var y = window.scrollY + window.innerHeight * 0.35, cur = null;
+      secs.forEach(function (sec) { if (!sec.hidden && sec.offsetHeight && sec.getBoundingClientRect().top + window.scrollY <= y) cur = sec; });
+      Object.keys(links).forEach(function (h) {
+        var on = cur && ("#" + cur.id) === h;
+        if (on) links[h].setAttribute("aria-current", "true"); else links[h].removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("scroll", spy, { passive: true }); window.addEventListener("resize", spy); spy();
   })();
 })();
