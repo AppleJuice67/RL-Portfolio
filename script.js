@@ -1,4 +1,4 @@
-/* Renders the page from window.SITE (see content.js) and runs the sunbeam. */
+/* Renders the page from window.SITE (see content.js) and runs the blueprint hero. */
 (function () {
   'use strict';
   var S = window.SITE;
@@ -49,13 +49,17 @@
   var ledger = $('ledger');
   S.journey.forEach(function (j) {
     var li = el('li', 'row row--' + j.status);
-    li.appendChild(el('p', 'row__when', j.when));
-    var mid = el('div');
+    var node = el('span', 'row__node', String(S.journey.indexOf(j) + 1)); node.setAttribute('aria-hidden', 'true');
+    li.appendChild(node);
+    var mid = el('div', 'row__main');
+    var meta = el('p', 'row__meta');
+    meta.appendChild(el('span', 'row__when', j.when));
+    meta.appendChild(el('span', 'row__status', STATUS[j.status] || j.status));
+    mid.appendChild(meta);
     mid.appendChild(el('h3', 'row__title', j.title));
     if (j.org) mid.appendChild(el('p', 'row__org', j.org));
     mid.appendChild(el('p', 'row__body', j.body));
     li.appendChild(mid);
-    li.appendChild(el('p', 'row__status', STATUS[j.status] || j.status));
     ledger.appendChild(li);
   });
 
@@ -430,27 +434,20 @@
   });
   hire.appendChild(stack);
 
-  /* Sunbeam */
+  /* Blueprint focus: a gold marker slides along the dimension line to the chosen object. */
   var STATIONS = [300, 487, 675, 862, 1050];
-  var beam = $('beam'), patch = $('patch'), sun = $('sun');
-  var stations = document.querySelectorAll('.st');
-  var hours = $('hours');
+  var focus = $("focus");
+  var stations = document.querySelectorAll(".st");
+  var callouts = document.querySelectorAll(".co-b");
+  var hours = $("hours");
   var current = S.defaultMoment, shown = STATIONS[current], raf = 0;
+  document.querySelectorAll(".st > *").forEach(function (n) { n.setAttribute("pathLength", "1"); });
 
-  var halo = $("halo"), halo2 = $("halo2");
-  function drawBeam(cx) {
-    /* The sun travels across the sky as the day goes on; its light falls through the skylight onto the chosen object. */
-    var f = Math.max(0, Math.min(1, (cx - STATIONS[0]) / (STATIONS[4] - STATIONS[0])));
-    var sx = cx - 120, sy = -34 - 26 * Math.sin(Math.PI * f);
-    var hw = 16, fw = 58, roof = 8, floor = 240, t = (roof - sy) / (floor - sy);
-    var xl = (sx - hw) + ((cx - fw) - (sx - hw)) * t, xr = (sx + hw) + ((cx + fw) - (sx + hw)) * t;
-    beam.setAttribute("points", xl + "," + roof + " " + xr + "," + roof + " " + (cx + fw) + "," + floor + " " + (cx - fw) + "," + floor);
-    patch.setAttribute("x", cx - fw); patch.setAttribute("width", fw * 2);
-    [sun, halo, halo2].forEach(function (c) { c.setAttribute("cx", sx); c.setAttribute("cy", sy); });
-  }
+  function drawBeam(cx) { focus.setAttribute("transform", "translate(" + cx + " 0)"); }
   function words(i) { return 'I ' + S.moments[i].verb.toLowerCase() + '.'; }
   function paintMoment(i) {
     stations.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    callouts.forEach(function (s, k) { s.classList.toggle('on', k === i); });
     $('noteTime').textContent = S.moments[i].time;
     $('noteVerb').textContent = words(i);
     $('noteLine').textContent = S.moments[i].line;
@@ -485,11 +482,76 @@
     hours.appendChild(label);
   });
 
-  /* One authored moment: the sun sweeps from morning to the resting moment once. */
+  /* One authored moment: the marker sweeps from the first object to the resting moment once. */
   paintMoment(current);
   if (reduced) { drawBeam(STATIONS[current]); }
   else {
     drawBeam(STATIONS[0]); shown = STATIONS[0];
     setTimeout(function () { goTo(current); }, 350);
   }
+
+  /* Blueprint ambience: a grid that drifts with the scroll, a spotlight that follows the pointer,
+     and drafting marks that float at different depths. Everything stays behind the content. */
+  (function () {
+    var grid = el("div"), spot = el("div"), amb = el("div");
+    grid.id = "grid"; spot.id = "grid2"; amb.id = "ambient";
+    [grid, spot, amb].forEach(function (n) { n.setAttribute("aria-hidden", "true"); document.body.insertBefore(n, document.body.firstChild); });
+    var NS = "http://www.w3.org/2000/svg";
+    var SHAPES = {
+      cross: [40, 40, "<circle cx=\"20\" cy=\"20\" r=\"7\"/><path d=\"M20 2v10M20 28v10M2 20h10M28 20h10\"/>"],
+      plus: [22, 22, "<path d=\"M11 2v18M2 11h18\"/>"],
+      dim: [150, 22, "<path d=\"M2 11H148M2 4V18M148 4V18M2 11l9-4M2 11l9 4M148 11l-9-4M148 11l-9 4\"/>"],
+      angle: [58, 46, "<path d=\"M4 42H54M4 42L38 6M18 42A14 14 0 0 0 12.5 31\"/>"],
+      radius: [54, 54, "<circle cx=\"27\" cy=\"27\" r=\"22\"/><path d=\"M27 27L43 11M25 27h4M27 25v4\"/>"],
+      corner: [48, 48, "<path d=\"M4 20V4H20M28 44H44V28\"/>"],
+      tri: [36, 34, "<path d=\"M18 4L33 30H3z\"/><path d=\"M18 14V22\"/>"],
+      ring: [30, 30, "<circle cx=\"15\" cy=\"15\" r=\"11\"/><circle cx=\"15\" cy=\"15\" r=\"3\"/>"]
+    };
+    var MARKS = [
+      ["cross", 6, .08, .22], ["dim", 80, .3, .35], ["angle", 90, .6, .28], ["ring", 14, .52, .2],
+      ["radius", 70, .86, .3], ["plus", 96, .12, .24], ["corner", 4, .74, .26], ["tri", 48, .93, .32],
+      ["dim", 12, .96, .18], ["cross", 58, .02, .27], ["angle", 30, .4, .2], ["ring", 88, .45, .23],
+      ["plus", 34, .68, .3], ["corner", 62, .35, .22]
+    ];
+    var items = MARKS.map(function (m, i) {
+      var d = SHAPES[m[0]], box = el("div", "mk" + (i % 2 ? " mk--odd" : ""));
+      box.style.left = m[1] + "%";
+      var sv = document.createElementNS(NS, "svg");
+      sv.setAttribute("viewBox", "0 0 " + d[0] + " " + d[1]); sv.setAttribute("width", d[0]); sv.setAttribute("height", d[1]);
+      sv.innerHTML = d[2]; sv.style.setProperty("--d", (12 + (i * 3) % 11) + "s"); sv.style.animationDelay = (-i * 1.7) + "s";
+      box.appendChild(sv); amb.appendChild(box);
+      return { box: box, base: m[2], speed: m[3] };
+    });
+    var mx = -9999, my = -9999, sy = 0, ticking = false, canHover = matchMedia("(hover: hover)").matches;
+    var prog = el("span", "prog"); prog.setAttribute("aria-hidden", "true"); document.querySelector("header.top").appendChild(prog);
+    var ledgerEl = $("ledger");
+    function frame() {
+      ticking = false;
+      var vh = window.innerHeight, H = vh + 240;
+      var gy = reduced ? 0 : -((sy * 0.25) % 120);
+      grid.style.transform = spot.style.transform = "translate3d(0," + gy + "px,0)";
+      if (canHover) { spot.style.setProperty("--mx", mx + "px"); spot.style.setProperty("--my", (my + 120 - gy) + "px"); }
+      if (!reduced) items.forEach(function (it) {
+        var y = ((it.base * H - sy * it.speed) % H + H) % H - 120;
+        it.box.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
+      });
+      var max = document.documentElement.scrollHeight - vh;
+      prog.style.setProperty("--p", max > 0 ? Math.min(1, sy / max).toFixed(4) : 0);
+      /* Journey timeline: the gold line draws down the spine and lights each stop as it passes. */
+      if (ledgerEl) {
+        var r = ledgerEl.getBoundingClientRect(), line = vh * 0.6;
+        var p = Math.max(0, Math.min(1, (line - r.top) / r.height));
+        ledgerEl.style.setProperty("--tl", (p * 100).toFixed(2) + "%");
+        ledgerEl.querySelectorAll(".row").forEach(function (row) {
+          var n = row.querySelector(".row__node").getBoundingClientRect();
+          row.classList.toggle("is-lit", reduced || n.top + n.height / 2 < line);
+        });
+      }
+    }
+    function ask() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+    window.addEventListener("scroll", function () { sy = window.scrollY; ask(); }, { passive: true });
+    window.addEventListener("resize", ask);
+    if (canHover) window.addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; ask(); }, { passive: true });
+    sy = window.scrollY; frame();
+  })();
 })();
