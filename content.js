@@ -185,6 +185,11 @@ window.SITE = {
         "Tap a story to read it. Use the two A buttons to change the text size.",
         "Tap the moon for dark mode, or open the menu and choose Theme to pick a look: RL Notes or Bugle.",
       ] },
+      case: {
+        need: "An app with filters, search, two looks and a text-size control is easy to half-miss if nobody explains it. A first-time visitor needs to know where to start.",
+        wrote: ["A six-step quick start", "A plain-language list of what it does", "A user guide with annotated screenshots"],
+        shows: "Putting steps in the order a person actually does them, and checking each one against the real app.",
+      },
       repo: "https://github.com/AppleJuice67/blog_app",
     },
     {
@@ -223,6 +228,11 @@ window.SITE = {
         "Enter the cash received and the app works out the change. If the customer will pay later, save the order as unpaid.",
         "Open the Dashboard to see sales, expenses and what you kept after expenses. After closing time, back up your data.",
       ] },
+      case: {
+        need: "A refilling-station counter is busy. Orders, prices, change, unpaid orders and the day\u2019s totals all need to be clear at a glance, for someone who is not technical.",
+        wrote: ["A five-step quick start", "Features grouped as Selling, Bookkeeping and Safety", "A user guide with four annotated screenshots"],
+        shows: "Explaining a tool in the order a shift runs: sell, record, close, back up.",
+      },
       repo: null, // https://github.com/AppleJuice67/Cherry-Water-Management-System returned "not found" on 2026-12-19. Put the correct link here to show a View source button.
     },
     {
@@ -263,6 +273,7 @@ window.SITE = {
       title: "Equipment Maintenance Technician",
       org: "Analog Devices",
       body: "My first job after graduating, working with equipment in an industrial setting. I prepared technical reports, documented and fixed equipment issues, and trained interns on processes. It showed me how much a team depends on clear records and procedures.",
+      result: "", // Add one TRUE result in a sentence, for example what a report or procedure of yours changed. Leave it empty to hide this line.
     },
     {
       id: "dev",

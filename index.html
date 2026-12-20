@@ -44,14 +44,13 @@
 
 <main id="main">
   <section class="hero" id="top" aria-labelledby="h1">
-    <p class="status" id="status">Technical Writer based in Quezon City, Philippines.</p>
     <h1 id="h1">I write procedures, guides and reports <span>that people can follow.</span></h1>
 
     <div class="hero__row">
       <div class="hero__text">
         <p class="intro" id="intro">I'm Rommel, a Computer Engineering graduate and Technical Writer with an interest in technology, software development, documentation, and continuous learning.</p>
         <p class="actions" id="actions">
-          <a class="btn btn--main" href="#contact">Get in touch</a>
+          <a class="btn btn--main" href="#contact">Get in touch<span class="sr"> (available now)</span><span class="btn__dot" aria-hidden="true"></span></a>
           <a class="btn" id="heroWriting" href="#writing" hidden>Read a writing sample</a>
         </p>
       </div>
@@ -155,11 +154,8 @@
   </section>
   <section class="work" id="work" aria-labelledby="wh">
     <h2 id="wh">Things I’ve <span>built.</span></h2>
-    <p class="work__hint">Select a project to open it.</p>
-    <div class="work__grid">
-      <div class="work__list" id="workList" role="tablist" aria-label="Projects" aria-orientation="vertical"></div>
-      <div class="work__panel" id="workPanel" role="tabpanel" tabindex="0"></div>
-    </div>
+    <p class="work__hint">The apps I built, and the documentation I wrote for them.</p>
+    <div class="cases" id="workList"></div>
   </section>
 </main>
 
@@ -171,7 +167,7 @@
     </div>
     <div class="hire" id="hire"></div>
   </div>
-  <p class="foot__small">Rommel Laman, Quezon City, Philippines.</p>
+  <p class="foot__small"><span>Rommel Laman, Quezon City, Philippines.</span> <a class="foot__top" href="#top">Back to top</a></p>
 </footer>
 
 <noscript><p class="noscript">The timeline needs JavaScript. You can still reach me at rmmllaman@gmail.com.</p></noscript>

@@ -20,6 +20,13 @@ window.SITE.samples = {
       id: "fault",
       title: "Equipment Fault Reporting Procedure",
       meta: "Fictional example. Example Co., version 1.0.",
+      control: {
+        company: "Example Co.",
+        code: "OPS-MNT-004",
+        version: "1.0",
+        fields: [["Document no.", "OPS-MNT-004"], ["Version", "1.0"], ["Owner", "Maintenance Planner"], ["Status", "Issued"]],
+        revisions: [["1.0", "20 Dec 2026", "First issue.", "R. Laman"]],
+      },
       blocks: [
         { t: "h", text: "1. Purpose" },
         { t: "p", text: "This procedure describes how technicians report an equipment fault so that it is recorded, prioritised and fixed quickly, and so the same fault can be traced later." },
@@ -65,10 +72,6 @@ window.SITE.samples = {
         { t: "h", text: "6. Records" },
         { t: "p", text: "The fault ticket is the official record of the fault. Keep it in the maintenance system for at least three years." },
 
-        { t: "h", text: "7. Revision history" },
-        { t: "table", head: ["Version", "Date", "Change"], rows: [
-          ["1.0", "Example date", "First issue."],
-        ]},
       ],
     },
   ],
@@ -78,6 +81,7 @@ window.SITE.samples = {
     ["Terms are defined once.", "Fault, priority levels and fault ticket are defined before the procedure and used the same way throughout."],
     ["It says what is out of scope.", "Injuries and safety incidents are sent to a different procedure, so this one stays focused."],
     ["It handles the unsure case.", "A note tells the reader what to do when they cannot decide the priority."],
+    ["It is controlled like a real document.", "A header shows the company and document number, a control box shows version, owner and status, and the revision history records every change. Each page is numbered."],
     ["It uses a diagram where a diagram is clearer.", "Choosing a priority is a decision, so it is drawn as a short flowchart instead of explained in a paragraph."],
   ],
 };

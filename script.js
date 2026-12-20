@@ -16,7 +16,7 @@
   }
 
   /* Text from data */
-  $('status').textContent = S.status;
+  if ($('status')) $('status').textContent = S.status;
   $('intro').textContent = S.intro;
 
   /* Navigation: only sections marked ready appear */
@@ -59,6 +59,7 @@
     mid.appendChild(el('h3', 'row__title', j.title));
     if (j.org) mid.appendChild(el('p', 'row__org', j.org));
     mid.appendChild(el('p', 'row__body', j.body));
+    if (j.result) { var rs = el('p', 'row__result'); rs.appendChild(el('b', '', 'Result ')); rs.appendChild(document.createTextNode(j.result)); mid.appendChild(rs); }
     li.appendChild(mid);
     ledger.appendChild(li);
   });
@@ -266,8 +267,8 @@
     $("wrh").textContent = W.title; $("wrLede").textContent = W.lede;
     var it = W.items[0], pane = $("docPane");
     $("docMeta").textContent = it.meta;
-    pane.appendChild(el("h3", "doc__title", it.title));
-    it.blocks.forEach(function (b) {
+    var ctl = it.control || null;
+    function buildBlock(b) {
       var n;
       if (b.t === "h") n = el("h4", "", b.text);
       else if (b.t === "p") n = el("p", "", b.text);
@@ -282,8 +283,114 @@
         b.rows.forEach(function (r) { var row = el("tr"); r.forEach(function (x) { row.appendChild(el("td", "", x)); }); tb.appendChild(row); });
         n.appendChild(tb); wrap.appendChild(n); n = wrap;
       }
-      if (n) pane.appendChild(n);
+      return n;
+    }
+    /* The first block carries the title and the document control box, like the front of a controlled document. */
+    var front = el("div", "doc__front");
+    front.appendChild(el("h3", "doc__title", it.title));
+    if (ctl) {
+      var box = el("div", "doc__control"), dl2 = el("dl", "doc__fields");
+      ctl.fields.forEach(function (f) { var d = el("div"); d.appendChild(el("dt", "", f[0])); d.appendChild(el("dd", "", f[1])); dl2.appendChild(d); });
+      box.appendChild(dl2);
+      var rt = el("table", "doc__rev"), rc = el("caption", "", "Revision history"); rt.appendChild(rc);
+      var rh = el("tr"); ["Version", "Date", "Change", "By"].forEach(function (x) { var th = el("th", "", x); th.scope = "col"; rh.appendChild(th); });
+      var rhd = el("thead"); rhd.appendChild(rh); rt.appendChild(rhd);
+      var rb = el("tbody"); ctl.revisions.forEach(function (r) { var row = el("tr"); r.forEach(function (x) { row.appendChild(el("td", "", x)); }); rb.appendChild(row); }); rt.appendChild(rb);
+      box.appendChild(rt); front.appendChild(box);
+    }
+    var nodes = [front];
+    it.blocks.forEach(function (bk) {
+      var n = buildBlock(bk); if (!n) return;
+      if (n.tagName === "OL" || n.tagName === "UL") n._items = Array.prototype.slice.call(n.children);
+      nodes.push(n);
     });
+
+    /* A page viewer: the procedure is laid out on real, numbered pages you can flip through. */
+    var viewer = el("div", "viewer"), stage = el("div", "viewer__stage"), ctrl = el("div", "viewer__ctrl");
+    var prev = el("button", "viewer__btn viewer__btn--prev"); prev.type = "button"; prev.setAttribute("aria-label", "Previous page");
+    var next = el("button", "viewer__btn viewer__btn--next"); next.type = "button"; next.setAttribute("aria-label", "Next page");
+    var lab = el("p", "viewer__label"); lab.setAttribute("aria-live", "polite");
+    ctrl.appendChild(prev); ctrl.appendChild(lab); ctrl.appendChild(next);
+    viewer.appendChild(stage); viewer.appendChild(ctrl); viewer.tabIndex = 0;
+    viewer.setAttribute("aria-label", "Document pages. Use the left and right arrow keys to turn pages.");
+    pane.appendChild(viewer);
+    var pages = [], curPage = 0;
+    function newSheet(flow) {
+      var sh = el("section", "sheet" + (flow ? " sheet--flow" : ""));
+      var hd = el("div", "sheet__head"), lf = el("span", "sheet__co"), lg = el("span", "sheet__logo"); lg.setAttribute("aria-hidden", "true");
+      lf.appendChild(lg); lf.appendChild(document.createTextNode(ctl ? ctl.company : "")); hd.appendChild(lf);
+      hd.appendChild(el("span", "sheet__code", ctl ? ctl.code + " \u00B7 Version " + ctl.version : ""));
+      var bd = el("div", "sheet__body"), ft = el("div", "sheet__foot");
+      ft.appendChild(el("span", "", "Fictional example for a portfolio"));
+      var pn = el("span", "sheet__pn"); ft.appendChild(pn);
+      sh.appendChild(hd); sh.appendChild(bd); sh.appendChild(ft);
+      stage.appendChild(sh); pages.push({ sheet: sh, body: bd, pn: pn });
+      return bd;
+    }
+    function show(n, dir) {
+      curPage = Math.max(0, Math.min(pages.length - 1, n));
+      pages.forEach(function (p, i) {
+        p.sheet.hidden = i !== curPage;
+        p.sheet.classList.remove("go-next", "go-prev");
+        if (i === curPage && dir && !calm) { void p.sheet.offsetWidth; p.sheet.classList.add(dir > 0 ? "go-next" : "go-prev"); }
+      });
+      lab.textContent = "Page " + (curPage + 1) + " of " + pages.length;
+      prev.disabled = curPage === 0; next.disabled = curPage === pages.length - 1;
+    }
+    var lastMode = "";
+    function paginate() {
+      if (pane.hidden) return;
+      var keep = curPage;
+      var flow = stage.clientWidth < 620 && stage.clientWidth > 0;
+      stage.textContent = ""; pages = [];
+      var body = newSheet(flow);
+      function over() { return !flow && body.scrollHeight > body.clientHeight + 1; }
+      /* A long list may continue on the next page, keeping its numbers */
+      function placeList(n) {
+        var items = n._items, idx = 0;
+        while (idx < items.length) {
+          var part = el(n.tagName.toLowerCase());
+          if (n.tagName === "OL") part.setAttribute("start", String(idx + 1));
+          body.appendChild(part);
+          var added = 0;
+          while (idx < items.length) {
+            part.appendChild(items[idx]);
+            if (over() && (added > 0 || body.children.length > 1)) { part.removeChild(items[idx]); break; }
+            idx++; added++;
+          }
+          if (added === 0) {
+            var before = part.previousElementSibling; body.removeChild(part);
+            var carry = [];
+            if (before && before.tagName === "H4") { body.removeChild(before); carry.push(before); }
+            body = newSheet(false); carry.forEach(function (c) { body.appendChild(c); });
+          } else if (idx < items.length) { body = newSheet(false); }
+        }
+      }
+      nodes.forEach(function (n) {
+        if (n._items && !flow) { placeList(n); return; }
+        if (n._items) { var whole = el(n.tagName.toLowerCase()); n._items.forEach(function (x) { whole.appendChild(x); }); body.appendChild(whole); return; }
+        body.appendChild(n);
+        if (!flow && body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) {
+          body.removeChild(n);
+          var carry = [n], last = body.lastElementChild;
+          if (last && last.tagName === "H4") { body.removeChild(last); carry.unshift(last); }
+          body = newSheet(false);
+          carry.forEach(function (c) { body.appendChild(c); });
+        }
+      });
+      pages.forEach(function (p, i) { p.pn.textContent = "Page " + (i + 1) + " of " + pages.length; });
+      viewer.classList.toggle("viewer--flow", flow);
+      show(keep, 0);
+    }
+    prev.addEventListener("click", function () { show(curPage - 1, -1); });
+    next.addEventListener("click", function () { show(curPage + 1, 1); });
+    viewer.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); show(curPage + 1, 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); show(curPage - 1, -1); }
+    });
+    var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(paginate, 160); });
+    paginate();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(paginate);
     var sp = $("showsPane");
     sp.appendChild(el("h3", "doc__title", "What this sample shows"));
     var dl = el("dl", "shows__list");
@@ -294,6 +401,7 @@
       t1.setAttribute("aria-selected", String(first)); t2.setAttribute("aria-selected", String(!first));
       t1.tabIndex = first ? 0 : -1; t2.tabIndex = first ? -1 : 0;
       pane.hidden = !first; sp.hidden = first;
+      if (first) paginate();
     }
     t1.addEventListener("click", function () { pick(true); });
     t2.addEventListener("click", function () { pick(false); });
@@ -319,48 +427,22 @@
     story.parentNode.insertBefore(frame, story);
   }
 
-  /* Work: a list of projects and one panel. Live previews load only on request. */
-  var list = $("workList"), panel = $("workPanel");
-  var tabs = [], firstShow = true;
+  /* Work: each project is a short case study. Live previews load only on request. */
+  var cases = $("workList");
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function showProject(i, focus, scroll) {
-    var p = S.work[i];
-    tabs.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
-    panel.setAttribute("aria-labelledby", "tab-" + p.id);
-    panel.textContent = "";
-    panel.appendChild(el("p", "work__kind", p.kind));
-    panel.appendChild(el("h3", "work__name", p.name));
-    panel.appendChild(el("p", "work__sum", p.summary));
-    if (p.image) {
-      var fg = el("figure", "work__shot"), im = el("img"); im.src = p.image; im.alt = p.imageAlt || ""; im.width = (p.imageSize || [1280, 800])[0]; im.height = (p.imageSize || [1280, 800])[1]; im.loading = "lazy";
-      fg.appendChild(im); fg.appendChild(el("figcaption", "", p.imageCaption || "Screenshots of the live app."));
-      panel.appendChild(fg);
-    }
-    if (p.guide) {
-      var gd = el("div", "work__guide");
-      gd.appendChild(el("h4", "work__sub", p.guide.title));
-      var ol = el("ol", "work__steps");
-      p.guide.steps.forEach(function (t) { ol.appendChild(el("li", "", t)); });
-      gd.appendChild(ol); panel.appendChild(gd);
-    }
-    if (p.features && p.features.length) {
-      var dt = el("details", "work__more"), sm = el("summary", "", "Everything it does");
-      dt.appendChild(sm);
-      p.features.forEach(function (g) {
-        dt.appendChild(el("h4", "work__sub", g.title));
-        var fl = el("ul", "work__feat");
-        g.items.forEach(function (t) { fl.appendChild(el("li", "", t)); });
-        dt.appendChild(fl);
-      });
-      panel.appendChild(dt);
-    }
-    if (p.stack && p.stack.length) {
-      var ul = el("ul", "work__stack");
-      p.stack.forEach(function (t) { ul.appendChild(el("li", "", t)); });
-      panel.appendChild(ul);
-    }
+  function showProject(i) {
+    var node = document.getElementById("case-" + S.work[i].id); if (!node) return;
+    node.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    node.classList.remove("is-flash"); void node.offsetWidth; node.classList.add("is-flash");
+  }
+  S.work.forEach(function (p) {
+    var a = el("article", "case"); a.id = "case-" + p.id; a.setAttribute("aria-labelledby", "ct-" + p.id);
+    var head = el("div", "case__head");
+    head.appendChild(el("p", "work__kind", p.kind));
+    var h = el("h3", "work__name", p.name); h.id = "ct-" + p.id; head.appendChild(h);
+    head.appendChild(el("p", "work__sum", p.summary));
     var acts = el("p", "work__links");
-    if (p.live) { var a = el("a", "btn btn--main", "Open live site"); a.href = p.live; a.target = "_blank"; a.rel = "noopener"; acts.appendChild(a); }
+    if (p.live) { var lv = el("a", "btn btn--main", "Open live site"); lv.href = p.live; lv.target = "_blank"; lv.rel = "noopener"; acts.appendChild(lv); }
     if (guideOk(p.id)) { var ug = el("a", "btn", S.guides[p.id].title); ug.href = S.guides[p.id].href; acts.appendChild(ug); }
     if (p.repo) { var r = el("a", "btn", "View source"); r.href = p.repo; r.target = "_blank"; r.rel = "noopener"; acts.appendChild(r); }
     if (p.live) {
@@ -371,37 +453,74 @@
       });
       acts.appendChild(pv);
     }
-    panel.appendChild(acts);
-    var bk = el("button", "work__back", "Back to projects"); bk.type = "button";
-    bk.addEventListener("click", function () { list.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); tabs[i].focus({ preventScroll: true }); });
-    panel.appendChild(bk);
-    if (!firstShow && !calm) { panel.classList.remove("is-in"); void panel.offsetWidth; panel.classList.add("is-in"); }
-    firstShow = false;
-    if (focus) tabs[i].focus();
-    if (scroll && window.innerWidth <= 860) panel.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-  }
-  S.work.forEach(function (p, i) {
-    var b = el("button", "work__tab"); b.type = "button"; b.id = "tab-" + p.id; b.setAttribute("role", "tab");
-    var th = el("span", "work__thumb"); th.setAttribute("aria-hidden", "true");
-    if (p.image) { var ti = el("img"); ti.src = p.image; ti.alt = ""; ti.width = 56; ti.height = 56; ti.loading = "lazy"; th.appendChild(ti); }
-    else th.textContent = p.name.charAt(0);
-    var tx = el("span", "work__tabtext");
-    tx.appendChild(el("span", "work__tabname", p.name));
-    tx.appendChild(el("span", "work__tabkind", p.kind));
-    b.appendChild(th); b.appendChild(tx);
-    b.addEventListener("click", function () { showProject(i, false, true); });
-    b.addEventListener("keydown", function (e) {
-      var d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
-      if (d) { e.preventDefault(); showProject((i + d + S.work.length) % S.work.length, true); }
-    });
-    tabs.push(b); list.appendChild(b);
+    if (acts.children.length) head.appendChild(acts);
+    if (p.stack && p.stack.length) {
+      var ul = el("ul", "work__stack");
+      p.stack.forEach(function (t) { ul.appendChild(el("li", "", t)); });
+      head.appendChild(ul);
+    }
+    a.appendChild(head);
+    if (p.image) {
+      var fg = el("figure", "work__shot"), im = el("img"); im.src = p.image; im.alt = p.imageAlt || ""; im.width = (p.imageSize || [1280, 800])[0]; im.height = (p.imageSize || [1280, 800])[1]; im.loading = "lazy";
+      fg.appendChild(im); fg.appendChild(el("figcaption", "", p.imageCaption || "Screenshots of the live app."));
+      a.appendChild(fg);
+    }
+    if (p.case) {
+      var trio = el("div", "case__trio");
+      var c1 = el("div", "case__cell"); c1.appendChild(el("h4", "case__h", "The need")); c1.appendChild(el("p", "", p.case.need));
+      var c2 = el("div", "case__cell"); c2.appendChild(el("h4", "case__h", "What I wrote"));
+      var wl = el("ul", "case__list"); p.case.wrote.forEach(function (t) { wl.appendChild(el("li", "", t)); }); c2.appendChild(wl);
+      var c3 = el("div", "case__cell"); c3.appendChild(el("h4", "case__h", "What it shows")); c3.appendChild(el("p", "", p.case.shows));
+      trio.appendChild(c1); trio.appendChild(c2); trio.appendChild(c3); a.appendChild(trio);
+    }
+    var more = el("div", "case__more");
+    if (p.guide) {
+      var d1 = el("details", "work__more"); d1.appendChild(el("summary", "", p.guide.title + " I wrote"));
+      var ol = el("ol", "work__steps"); p.guide.steps.forEach(function (t) { ol.appendChild(el("li", "", t)); });
+      d1.appendChild(ol); more.appendChild(d1);
+    }
+    if (p.features && p.features.length) {
+      var d2 = el("details", "work__more"); d2.appendChild(el("summary", "", "Everything it does"));
+      p.features.forEach(function (g) {
+        d2.appendChild(el("h4", "work__sub", g.title));
+        var fl = el("ul", "work__feat"); g.items.forEach(function (t) { fl.appendChild(el("li", "", t)); }); d2.appendChild(fl);
+      });
+      more.appendChild(d2);
+    }
+    if (more.children.length) a.appendChild(more);
+    cases.appendChild(a);
   });
-  showProject(0);
 
   /* Footer contact card: a small chat, with one coloured reply card per channel. */
   var c = S.contact;
   $("footLede").textContent = c.pitch || "";
   var hire = $("hire");
+  /* Easy first step: a ready-made email, a one-click copy, and what a good first message includes */
+  (function () {
+    var intro = document.querySelector(".foot__intro");
+    if (!intro || !c.email) return;
+    var act = el("div", "foot__act");
+    var subject = "Technical writing enquiry";
+    var body = "Hi Rommel,\r\n\r\nWhat it is (a procedure, a guide, a report...):\r\nWho will use it:\r\nWhen I need it:\r\n";
+    var mail = el("a", "btn btn--sun", "Email me"); mail.href = "mailto:" + c.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    var copy = el("button", "btn", "Copy email address"); copy.type = "button";
+    var say = el("span", "sr"); say.setAttribute("role", "status");
+    copy.addEventListener("click", function () {
+      function done(ok) {
+        copy.textContent = ok ? "Copied" : c.email; copy.classList.toggle("is-done", ok); say.textContent = ok ? "Email address copied" : "";
+        setTimeout(function () { copy.textContent = "Copy email address"; copy.classList.remove("is-done"); say.textContent = ""; }, 2200);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c.email).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    });
+    act.appendChild(mail); act.appendChild(copy); act.appendChild(say);
+    intro.appendChild(act);
+    var brief = el("div", "foot__brief");
+    brief.appendChild(el("p", "foot__briefh", "A good first message says"));
+    var bl = el("ul");
+    ["What it is: a procedure, a guide, a report", "Who will use it", "When you need it"].forEach(function (t) { bl.appendChild(el("li", "", t)); });
+    brief.appendChild(bl); intro.appendChild(brief);
+  })();
   var top = el("div", "chat__top");
   if (S.about && S.about.photo) { var av = el("img", "chat__photo"); av.src = S.about.photo; av.alt = ""; av.width = 56; av.height = 56; top.appendChild(av); }
   var who = el("div", "chat__who");
@@ -568,7 +687,7 @@
   (function () {
     var heads = document.querySelectorAll("h2");
     heads.forEach(function (h) { h.classList.add("dimh"); });
-    var blocks = document.querySelectorAll(".proof__list > li, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .work__list, .hire, .journey__lede");
+    var blocks = document.querySelectorAll(".proof__list > li, .skills__top > *, .wgroup, .deckcard, .toolsmore, .about__frame, .about__story, .case, .hire, .journey__lede");
     var targets = Array.prototype.slice.call(blocks).concat(Array.prototype.slice.call(heads));
     if (reduced || !("IntersectionObserver" in window)) { targets.forEach(function (t) { t.classList.add("in"); }); }
     else {
