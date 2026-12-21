@@ -606,7 +606,12 @@
       var ic = el("span", "pch__ic"); ic.innerHTML = ICON[kind]; a.appendChild(ic);
       a.appendChild(el("span", "", label)); li.appendChild(a); ch.appendChild(li);
     }
-    addCh("email", "Email me", "mailto:" + c.email + "?subject=" + encodeURIComponent("Technical writing project"), false);
+    /* "Email me" opens a Gmail compose window with the address, subject and greeting filled in.
+       People who use another mail app can use the mailto link in the line below. */
+    var SUBJ = "Technical writing project", BODY = "Hi Rommel,\n\n";
+    var gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(c.email) + "&su=" + encodeURIComponent(SUBJ) + "&body=" + encodeURIComponent(BODY);
+    var mailto = "mailto:" + c.email + "?subject=" + encodeURIComponent(SUBJ) + "&body=" + encodeURIComponent(BODY);
+    addCh("email", "Email me", gmail, true);
     if (c.linkedin) addCh("linkedin", "LinkedIn", c.linkedin, true);
     var wa = /^https?:/.test(c.whatsapp || "") ? c.whatsapp : (digits(c.whatsapp) && "https://wa.me/" + digits(c.whatsapp));
     if (wa) addCh("whatsapp", "WhatsApp", wa, true);
@@ -615,6 +620,8 @@
     var alt = el("p", "proc__note");
     alt.appendChild(document.createTextNode("Or write to " + c.email + " "));
     var cp = el("button", "proc__copy", "Copy"); cp.type = "button"; alt.appendChild(cp);
+    alt.appendChild(document.createTextNode(" \u00B7 "));
+    var other = el("a", "proc__copy", "Use my email app"); other.href = mailto; alt.appendChild(other);
     if (c.viber) alt.appendChild(document.createTextNode(" \u00B7 Viber " + c.viber));
     var say = el("span", "sr"); say.setAttribute("role", "status"); alt.appendChild(say);
     cp.addEventListener("click", function () {
